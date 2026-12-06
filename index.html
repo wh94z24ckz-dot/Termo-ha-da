@@ -1,0 +1,1628 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Termo-Hałda</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500&family=STIX+Two+Text:ital@0;1&display=swap">
+<style>
+/* Układ: jedna kolumna, najpierw przekrój hałdy, potem równania, potem kalkulator.
+   Paleta: żużel, żar, mech (rekultywacja) i stal (woda chłodząca). */
+:root{
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#eef0f1; --surface:#fbfcfc; --surface-2:#e3e8ea; --fg:#13181c; --muted:#47555e; --line:#c4cdd2;
+  --ember:#b4380a; --moss:#2b7530; --steel:#1b66ac; --focus:#1b66ac;
+  --seg-el:#d99a00; --seg-heat:#d9480f; --seg-loss:#8a949b;
+  --d-sky:#d6dfe5;
+  --badge-bg:#ffd27a; --badge-fg:#13181c;
+  --d-soil:#4a3a2d; --d-clay:#6b4a35; --d-sand:#a58d6a; --d-rock:#4b5258;
+  --d-crust:#1f1e21; --d-shale-a:#3a2a26; --d-shale-b:#552d22; --d-hot-a:#7a2d13; --d-hot-b:#b8390e;
+  --core-a:#fff0b0; --core-b:#ffb33a; --core-c:#ff6a13; --core-d:#c22a0b;
+  --d-pipe:#4c555c; --d-copper:#c97a3c; --d-semi:#1c2a4a; --d-water:#3b8fe0;
+  --d-glass:rgba(120,210,200,.22); --d-frame:#cdd5da; --d-grass:#3f9142; --d-grass2:#76c06a; --d-tree:#2d6a34;
+  --d-tomato:#d62b1f; --d-grow:#e056c8;
+  --font-d:'Barlow Condensed','Arial Narrow',Impact,sans-serif;
+  --font-b:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-m:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --font-eq:'STIX Two Text','Times New Roman',Georgia,serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1013; --surface:#131a1f; --surface-2:#1b242a; --fg:#e6ebee; --muted:#9aa8b1; --line:#29343b;
+    --ember:#ff8b42; --moss:#6fc274; --steel:#62adf0; --focus:#62adf0;
+    --seg-el:#ffc933; --seg-heat:#ff8a3d; --seg-loss:#5d6a72;
+    --d-sky:#090c0f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1013; --surface:#131a1f; --surface-2:#1b242a; --fg:#e6ebee; --muted:#9aa8b1; --line:#29343b;
+  --ember:#ff8b42; --moss:#6fc274; --steel:#62adf0; --focus:#62adf0;
+  --seg-el:#ffc933; --seg-heat:#ff8a3d; --seg-loss:#5d6a72;
+  --d-sky:#090c0f; color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#eef0f1; --surface:#fbfcfc; --surface-2:#e3e8ea; --fg:#13181c; --muted:#47555e; --line:#c4cdd2;
+  --ember:#b4380a; --moss:#2b7530; --steel:#1b66ac; --focus:#1b66ac;
+  --seg-el:#d99a00; --seg-heat:#d9480f; --seg-loss:#8a949b;
+  --d-sky:#d6dfe5; color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:var(--font-b);font-size:17px;line-height:1.65}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+img{max-width:100%}
+[hidden]:not([hidden=until-found i]){display:none!important}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 72px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+p{margin:0 0 1em;max-width:68ch}
+h1,h2,h3{text-wrap:balance}
+
+/* hero */
+.hero{padding-block:clamp(20px,5vw,56px) 8px}
+.kicker{font-family:var(--font-m);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+h1{font-family:var(--font-d);font-weight:700;font-size:clamp(3.4rem,14vw,8.2rem);line-height:.9;letter-spacing:.01em;text-transform:uppercase;margin:0 0 .18em}
+h1 .hot{color:var(--ember)}
+.lede{font-size:clamp(1.1rem,2.4vw,1.4rem);line-height:1.5;max-width:44ch;margin:0}
+.toc{display:flex;flex-wrap:wrap;gap:8px 22px;margin:22px 0 0;padding:0;list-style:none;font-family:var(--font-m);font-size:.82rem}
+.toc a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:1px}
+.toc a:hover{color:var(--fg);border-color:var(--ember)}
+
+/* sections */
+section{margin-top:76px;scroll-margin-top:24px}
+h2{font-family:var(--font-d);font-weight:700;font-size:clamp(2rem,5vw,2.9rem);line-height:1;letter-spacing:.02em;text-transform:uppercase;margin:0 0 .5em}
+h3{font-family:var(--font-d);font-weight:700;font-size:1.3rem;letter-spacing:.04em;text-transform:uppercase;margin:0 0 6px}
+ul.plain{margin:0 0 1em;padding-left:1.15em;max-width:68ch}
+ul.plain li{margin-bottom:.45em}
+ul.plain li::marker{color:var(--ember)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 40px}
+.two>div{min-width:0}
+
+/* diagram */
+.figure{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;margin:22px 0 0}
+.scroll{overflow-x:auto}
+#diagram{display:block;width:100%;min-width:680px;height:auto;border-radius:6px}
+.figcap{font-size:.88rem;color:var(--muted);margin:10px 4px 2px;max-width:80ch}
+.steps{list-style:none;counter-reset:s;padding:0;margin:28px 0 0;display:grid;gap:18px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.steps li{counter-increment:s;position:relative;padding-left:48px;min-width:0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:34px;height:34px;border-radius:50%;background:var(--badge-bg);color:var(--badge-fg);border:2px solid var(--badge-fg);font:600 16px/30px var(--font-b);text-align:center}
+.steps p{margin:0;color:var(--muted);font-size:.96rem;line-height:1.55}
+
+/* svg animation */
+@keyframes flow{to{stroke-dashoffset:-26}}
+@keyframes ember{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes breathe{0%,100%{opacity:.8}50%{opacity:1}}
+.flow{stroke-dasharray:5 8;animation:flow 1.3s linear infinite}
+.flow.slow{animation-duration:2.4s}
+.ember{animation:ember 2.4s ease-in-out infinite}
+.breathe{animation:breathe 3.6s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.flow,.ember,.breathe{animation:none}}
+
+/* equations */
+.eqs{display:grid;gap:18px;margin-top:24px}
+.eqcard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:grid;gap:12px;min-width:0}
+.eqhead{display:flex;gap:12px;align-items:baseline}
+.eqhead h3{margin:0}
+.eqno{font-family:var(--font-m);color:var(--ember);font-weight:500}
+.eq{font-family:var(--font-eq);font-size:clamp(1.15rem,3.4vw,1.55rem);background:var(--surface-2);border-radius:8px;padding:14px 16px;overflow-x:auto;white-space:nowrap}
+.eq var{font-style:italic}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .25em}
+.frac>span{padding:0 .3em}
+.frac>span:first-child{border-bottom:1.5px solid currentColor}
+.rad{border-top:1.5px solid currentColor;padding:0 .1em}
+.eqcard p{margin:0;font-size:.97rem}
+.symbols{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:.92rem}
+.symbols dt{font-family:var(--font-eq);font-style:italic;font-size:1.05rem;text-align:right;white-space:nowrap}
+.symbols dd{margin:0;color:var(--muted)}
+.live{font-family:var(--font-m);font-size:.85rem;border-left:3px solid var(--ember);padding:3px 10px;margin:0}
+
+/* calculator */
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.presets button{font:inherit;font-size:.9rem;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.presets button:hover{border-color:var(--ember)}
+.strip{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:18px}
+.strip>div{background:var(--surface);padding:8px 12px;min-width:0}
+.strip .lab{font-family:var(--font-m);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);line-height:1.3}
+.strip .val{font-family:var(--font-d);font-weight:700;font-size:clamp(1.5rem,5vw,2.3rem);line-height:1.1;font-variant-numeric:tabular-nums}
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+fieldset{margin:0;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px 16px 4px}
+legend{font-family:var(--font-d);font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:1.15rem;padding:0 6px}
+.fld{margin-bottom:12px}
+.fld .row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-size:.92rem}
+.fld output{font-family:var(--font-m);font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+input[type=range]{display:block;width:100%;accent-color:var(--ember);margin:4px 0 0;min-height:26px}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin-top:18px}
+.grp{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.grp dl{margin:0;display:grid;gap:6px}
+.grp .r{display:flex;justify-content:space-between;gap:12px;font-size:.92rem;border-bottom:1px dashed var(--line);padding-bottom:5px}
+.grp dt{color:var(--muted);min-width:0}
+.grp dd{margin:0;font-family:var(--font-m);font-weight:500;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.grp dd.bad{color:var(--ember)}
+.notes{display:grid;gap:8px;margin-top:16px}
+.note{border-left:3px solid var(--ember);background:var(--surface);padding:8px 12px;font-size:.93rem;border-radius:0 8px 8px 0;max-width:80ch}
+.note.ok{border-color:var(--moss)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:18px}
+.panel p{font-size:.95rem;color:var(--muted)}
+.bar{display:flex;height:34px;border-radius:8px;overflow:hidden;background:var(--surface-2)}
+.bar span{display:block;min-width:3px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:10px;font-size:.92rem}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#chart{width:100%}
+#chart svg{display:block}
+#chart text{font-family:var(--font-b);font-size:12px;fill:var(--muted)}
+.assume{font-size:.93rem;color:var(--muted)}
+.assume code{font-family:var(--font-m);font-size:.88em;color:var(--fg)}
+footer{margin-top:72px;padding-top:18px;border-top:1px solid var(--line);font-size:.88rem;color:var(--muted)}
+
+/* --- NOWE ELEMENTY: TRYB KONFERENCYJNY, PANEL Q&A, MODEL 3D, TABELA PORÓWNAWCZA, STEROWANIE I BUDŻET PILOTAŻU --- */
+.conf-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--surface);border:1px solid var(--line);border-radius:10px;
+  padding:10px 14px;margin-bottom:14px;font-family:var(--font-m);font-size:.8rem
+}
+.conf-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.conf-btn{
+  font:500 .78rem var(--font-m);padding:6px 11px;border-radius:6px;
+  border:1px solid var(--line);background:var(--surface-2);color:var(--fg);cursor:pointer
+}
+.conf-btn:hover{border-color:var(--ember)}
+.conf-btn.active,.conf-btn[aria-pressed="true"]{background:var(--ember);color:#fff;border-color:var(--ember)}
+.qa-drawer{
+  background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--steel);
+  border-radius:10px;padding:14px 16px;margin-top:10px;display:none
+}
+.qa-drawer.open{display:block}
+.qa-drawer h3{margin:0 0 6px;color:var(--steel)}
+.qa-drawer p{margin:0;font-size:.95rem}
+
+body.projector-mode{font-size:20px;line-height:1.72}
+body.projector-mode .wrap{max-width:1280px}
+body.projector-mode p,body.projector-mode ul.plain{max-width:none}
+body.projector-mode .eq{font-size:clamp(1.35rem,3.8vw,1.9rem);padding:18px 20px}
+body.projector-mode .grp .r,body.projector-mode .fld .row,body.projector-mode .note{font-size:1.05rem}
+body.projector-mode #canvas3d-box{height:clamp(420px,60vw,640px)}
+
+.th3d-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:20px}
+.th3d-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.th3d-btns{display:flex;flex-wrap:wrap;gap:6px}
+.th3d-btns button{
+  font:500 .8rem var(--font-m);padding:6px 11px;border-radius:6px;
+  border:1px solid var(--line);background:var(--surface-2);color:var(--fg);cursor:pointer
+}
+.th3d-btns button:hover{border-color:var(--ember)}
+.th3d-btns button.active,.th3d-btns button[aria-pressed="true"]{background:var(--ember);color:#fff;border-color:var(--ember)}
+#th3d-stage{
+  position:relative;width:100%;height:clamp(360px,54vw,540px);
+  border-radius:8px;overflow:hidden;background:#0a0e12;touch-action:none
+}
+#th3d-stage canvas{display:block;width:100%;height:100%}
+.th3d-hud{
+  position:absolute;left:12px;right:12px;bottom:12px;
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px;
+  pointer-events:none
+}
+.th3d-tags{display:flex;flex-wrap:wrap;gap:6px}
+.th3d-tag{
+  background:rgba(12,16,19,.82);color:#e6ebee;border:1px solid rgba(255,255,255,.16);
+  border-radius:6px;padding:4px 9px;font-family:var(--font-m);font-size:.73rem;
+  display:inline-flex;align-items:center;gap:6px
+}
+.th3d-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.th3d-sync{
+  background:rgba(12,16,19,.82);color:#ffd27a;border:1px solid rgba(255,210,122,.3);
+  border-radius:6px;padding:4px 9px;font-family:var(--font-m);font-size:.73rem
+}
+.th3d-pin-info{
+  margin-top:10px;padding:12px 14px;border-radius:8px;
+  background:var(--surface-2);border-left:3px solid var(--ember);font-size:.95rem
+}
+.th3d-fallback{
+  padding:24px;text-align:center;color:#e6ebee;font-family:var(--font-m);font-size:.88rem
+}
+
+.cmp-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+table.cmp{width:100%;border-collapse:collapse;min-width:640px;font-size:.94rem}
+table.cmp th,table.cmp td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.cmp th{font-family:var(--font-d);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:1.1rem;background:var(--surface-2)}
+table.cmp tr:last-child td{border-bottom:none}
+.pill-good{color:var(--moss);font-weight:600}
+.pill-warn{color:var(--ember);font-weight:600}
+
+.ctrl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:16px}
+.ctrl-box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.ctrl-step{font-family:var(--font-m);font-size:.75rem;color:var(--ember);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+
+.cost-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
+.cost-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.cost-total{font-family:var(--font-d);font-weight:700;font-size:2rem;color:var(--ember);line-height:1.1;margin:6px 0 10px}
+.team-line{margin-top:8px;font-family:var(--font-m);font-size:.8rem;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header class="hero">
+  <p class="kicker">Projekt ekologiczny · hałdy pokopalniane</p>
+  <h1>Termo-<span class="hot">Hałda</span></h1>
+  <p class="lede">Hałda, która od lat się tli, oddaje ciepło w powietrze i nikomu się nie przydaje. W tym projekcie to ciepło wraca do pracy: wytwarza prąd i ogrzewa szklarnię na jej zboczu.</p>
+  <ul class="toc">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#pomysl">Pomysł</a></li>
+    <li><a href="#model3d">Model 3D</a></li>
+    <li><a href="#rownania">Równania</a></li>
+    <li><a href="#kalkulator">Kalkulator</a></li>
+    <li><a href="#porownanie">Porównanie i sterowanie</a></li>
+    <li><a href="#ograniczenia">Ograniczenia i budżet</a></li>
+    <li><a href="#makieta">Makieta</a></li>
+  </ul>
+  <p class="team-line">Zespół prezentujący: Madzia · Pola · Kuba · Oskar</p>
+</header>
+
+<!-- PASEK KONFERENCYJNY I SZYBKIE Q&A DLA OBRONY -->
+<div class="conf-bar" role="region" aria-label="Narzędzia konferencyjne i szybkie odpowiedzi Q&A">
+  <div class="conf-group">
+    <button type="button" class="conf-btn" id="btnThemeToggle">Motyw: Auto</button>
+    <button type="button" class="conf-btn" id="btnProjectorToggle" aria-pressed="false">Tryb projektor: WYŁ.</button>
+  </div>
+  <div class="conf-group" role="group" aria-label="Szybkie skoki na pytania ekspertów">
+    <button type="button" class="conf-btn" data-qa="oxygen">Ryzyko tlenu i pożaru</button>
+    <button type="button" class="conf-btn" data-qa="efficiency">Niska sprawność TEG</button>
+    <button type="button" class="conf-btn" data-qa="subsidence">Osiadanie i korozja</button>
+    <button type="button" class="conf-btn" data-qa="pilot">Pilotaż i wygaśnięcie</button>
+  </div>
+</div>
+<div class="qa-drawer" id="qaDrawer" role="region" aria-live="polite">
+  <h3 id="qaTitle"></h3>
+  <p id="qaBody"></p>
+</div>
+
+<section id="problem">
+  <h2>Dlaczego hałdy są gorące</h2>
+  <div class="two">
+    <div>
+      <p>Hałdy pokopalniane to wielkie nasypy skały płonnej, ale w tej skale zostaje sporo węgla i innych palnych resztek. Kiedy do środka dostanie się powietrze, węgiel zaczyna powoli się utleniać, a utlenianie wydziela ciepło.</p>
+      <p>Skała bardzo słabo przewodzi ciepło, więc ono nie ma jak uciec i hałda coraz bardziej się nagrzewa. W końcu dochodzi do samozapłonu i materiał zaczyna się tlić. Wewnątrz bywa wtedy od kilkudziesięciu do kilkuset stopni Celsjusza, a proces może trwać latami, czasem dziesiątkami lat.</p>
+      <p>Dokładne temperatury zależą od konkretnej hałdy. Dlatego w tym projekcie traktujemy je jako wartość, którą trzeba najpierw zmierzyć.</p>
+    </div>
+    <div>
+      <h3>Czym to się kończy</h3>
+      <ul class="plain">
+        <li>Do powietrza trafiają tlenek węgla, dwutlenek węgla i dwutlenek siarki, a okolica czuje zapach spalenizny.</li>
+        <li>Pod powierzchnią tworzą się puste przestrzenie, więc grunt może się zapadać.</li>
+        <li>Czasem hałda zaczyna płonąć otwartym ogniem.</li>
+        <li>Gaszenie jest drogie. Woda i ziemia pomagają na chwilę, bo ogień wraca, gdy wnętrze znów złapie powietrze.</li>
+        <li>Przez cały ten czas ogromna ilość ciepła ulatuje bez żadnego pożytku.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="pomysl">
+  <h2>Pomysł: zamiast gasić, odbierać ciepło</h2>
+  <p>Termo-Hałda traktuje tlącą się hałdę jak przypadkową geotermię. W najgorętsze miejsca wbijamy rury, które zbierają ciepło i wynoszą je na powierzchnię. Tam moduły termoelektryczne zamieniają część ciepła w prąd, a reszta ogrzewa szklarnię. Odbieranie ciepła obniża temperaturę wnętrza, więc proces tlenia słabnie, a ryzyko pożaru i emisja gazów maleją.</p>
+
+  <div class="figure">
+    <div class="scroll">
+<svg id="diagram" viewBox="0 0 960 520" role="img" aria-labelledby="dg-t dg-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="dg-t">Przekrój hałdy z rurami, modułami termoelektrycznymi i szklarnią</title>
+  <desc id="dg-d">Przekrój przez hałdę z żarzącym się rdzeniem. Trzy rury sięgają do gorącej strefy, na ich końcach stoją moduły termoelektryczne z blokami chłodzonymi wodą. Rurociąg z ciepłą wodą biegnie po zboczu do szklarni na tarasie.</desc>
+  <defs>
+    <linearGradient id="gShale" gradientUnits="userSpaceOnUse" x1="0" y1="122" x2="0" y2="380"><stop offset="0" style="stop-color:var(--d-shale-a)"/><stop offset="1" style="stop-color:var(--d-shale-b)"/></linearGradient>
+    <linearGradient id="gHot" gradientUnits="userSpaceOnUse" x1="0" y1="186" x2="0" y2="380"><stop offset="0" style="stop-color:var(--d-hot-a)"/><stop offset="1" style="stop-color:var(--d-hot-b)"/></linearGradient>
+    <radialGradient id="gCore" gradientUnits="userSpaceOnUse" cx="350" cy="345" r="170"><stop offset="0" style="stop-color:var(--core-a)"/><stop offset=".3" style="stop-color:var(--core-b)"/><stop offset=".62" style="stop-color:var(--core-c)"/><stop offset="1" style="stop-color:var(--core-d)"/></radialGradient>
+    <radialGradient id="gGlow" gradientUnits="userSpaceOnUse" cx="350" cy="335" r="230"><stop offset="0" style="stop-color:var(--core-c);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--core-c);stop-opacity:0"/></radialGradient>
+    <clipPath id="clipHeap"><path d="M40,380 C70,352 104,322 132,286 C176,232 214,160 262,122 C292,98 318,88 345,88 C372,88 398,100 418,128 C438,157 456,196 478,230 L486,236 L644,236 C668,262 700,310 730,345 C745,362 765,374 790,380 Z"/></clipPath>
+  </defs>
+
+  <rect width="960" height="520" style="fill:var(--d-sky)"/>
+
+  <!-- warstwy podłoża -->
+  <rect x="0" y="380" width="960" height="30" style="fill:var(--d-soil)"/>
+  <rect x="0" y="410" width="960" height="30" style="fill:var(--d-clay)"/>
+  <rect x="0" y="440" width="960" height="30" style="fill:var(--d-sand)"/>
+  <rect x="0" y="470" width="960" height="50" style="fill:var(--d-rock)"/>
+
+  <!-- hałda: skorupa żużla i warstwy -->
+  <g clip-path="url(#clipHeap)">
+    <rect x="0" y="80" width="960" height="300" style="fill:var(--d-crust)"/>
+    <path d="M60,380 C104,342 150,298 190,250 C228,200 262,160 300,138 C322,126 340,122 352,122 C378,124 398,140 412,164 C430,194 446,224 462,252 L470,262 L606,262 C640,300 690,350 740,380 Z" fill="url(#gShale)"/>
+    <path d="M140,380 C180,346 214,306 246,268 C276,232 306,206 332,194 C346,188 356,186 364,186 C386,188 402,204 414,226 C428,250 440,274 452,296 L458,302 L566,302 C592,330 626,360 668,380 Z" fill="url(#gHot)"/>
+    <ellipse class="breathe" cx="350" cy="335" rx="240" ry="160" fill="url(#gGlow)"/>
+    <path d="M214,380 C236,352 262,320 292,292 C318,268 346,252 372,252 C398,254 420,276 436,306 C448,330 470,356 500,380 Z" fill="url(#gCore)"/>
+  </g>
+
+  <!-- trawa na powierzchni hałdy -->
+  <path d="M40,380 C70,352 104,322 132,286 C176,232 214,160 262,122 C292,98 318,88 345,88 C372,88 398,100 418,128 C438,157 456,196 478,230 L486,236 L644,236 C668,262 700,310 730,345 C745,362 765,374 790,380" fill="none" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--d-grass);stroke-width:7"/>
+  <path d="M40,380 C70,352 104,322 132,286 C176,232 214,160 262,122 C292,98 318,88 345,88 C372,88 398,100 418,128 C438,157 456,196 478,230 L486,236 L644,236 C668,262 700,310 730,345 C745,362 765,374 790,380" fill="none" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--d-grass2);stroke-width:2.5;opacity:.8" transform="translate(0 -1.5)"/>
+
+  <!-- żar -->
+  <g style="fill:var(--core-a)">
+    <circle class="ember" cx="300" cy="352" r="4"/><circle class="ember" cx="325" cy="330" r="5" style="animation-delay:.4s"/>
+    <circle class="ember" cx="352" cy="352" r="6" style="animation-delay:.9s"/><circle class="ember" cx="376" cy="320" r="4" style="animation-delay:1.3s"/>
+    <circle class="ember" cx="404" cy="350" r="5" style="animation-delay:.2s"/><circle class="ember" cx="428" cy="334" r="3" style="animation-delay:1.7s"/>
+    <circle class="ember" cx="272" cy="366" r="3" style="animation-delay:.7s"/><circle class="ember" cx="340" cy="298" r="3.5" style="animation-delay:1.1s"/>
+    <circle class="ember" cx="392" cy="296" r="3" style="animation-delay:.5s"/><circle class="ember" cx="318" cy="372" r="3" style="animation-delay:1.5s"/>
+    <circle class="ember" cx="366" cy="374" r="4" style="animation-delay:.3s"/><circle class="ember" cx="450" cy="360" r="3" style="animation-delay:1s"/>
+  </g>
+  <g style="fill:var(--core-b)">
+    <circle class="ember" cx="270" cy="300" r="2.6" style="animation-delay:.6s"/><circle class="ember" cx="300" cy="262" r="2.4" style="animation-delay:1.2s"/>
+    <circle class="ember" cx="420" cy="262" r="2.6" style="animation-delay:.9s"/><circle class="ember" cx="440" cy="300" r="2.4" style="animation-delay:.1s"/>
+    <circle class="ember" cx="250" cy="330" r="2.2" style="animation-delay:1.6s"/>
+  </g>
+
+  <!-- strugi ciepła w skale -->
+  <g fill="none" stroke-linecap="round" style="stroke:var(--core-b);stroke-width:2;opacity:.6">
+    <path class="flow slow" d="M300,284 C286,240 292,206 272,160"/>
+    <path class="flow slow" d="M330,262 C322,220 338,180 332,130" style="animation-delay:.4s"/>
+    <path class="flow slow" d="M372,252 C384,210 366,170 380,120" style="animation-delay:.8s"/>
+    <path class="flow slow" d="M404,262 C416,226 410,190 408,150" style="animation-delay:.2s"/>
+    <path class="flow slow" d="M446,300 C462,270 458,240 470,226" style="animation-delay:.6s"/>
+  </g>
+
+  <!-- rury odbioru ciepła -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M306,300 L262,122" style="stroke:var(--d-pipe);stroke-width:10"/>
+    <path d="M346,300 L345,88" style="stroke:var(--d-pipe);stroke-width:10"/>
+    <path d="M398,300 L418,128" style="stroke:var(--d-pipe);stroke-width:10"/>
+    <path class="flow" d="M306,300 L262,122" style="stroke:var(--core-b);stroke-width:3.4"/>
+    <path class="flow" d="M346,300 L345,88" style="stroke:var(--core-b);stroke-width:3.4"/>
+    <path class="flow" d="M398,300 L418,128" style="stroke:var(--core-b);stroke-width:3.4"/>
+  </g>
+
+  <!-- moduły termoelektryczne -->
+  <g transform="translate(262 122) rotate(-38)">
+    <rect x="-22" y="-5" width="44" height="5" style="fill:var(--d-copper)"/>
+    <rect x="-19" y="-11" width="38" height="6" style="fill:var(--d-semi)"/>
+    <rect x="-22" y="-24" width="44" height="13" rx="2" style="fill:var(--d-water)"/>
+  </g>
+  <g transform="translate(345 88)">
+    <rect x="-22" y="-5" width="44" height="5" style="fill:var(--d-copper)"/>
+    <rect x="-19" y="-11" width="38" height="6" style="fill:var(--d-semi)"/>
+    <rect x="-22" y="-24" width="44" height="13" rx="2" style="fill:var(--d-water)"/>
+  </g>
+  <g transform="translate(418 128) rotate(55)">
+    <rect x="-22" y="-5" width="44" height="5" style="fill:var(--d-copper)"/>
+    <rect x="-19" y="-11" width="38" height="6" style="fill:var(--d-semi)"/>
+    <rect x="-22" y="-24" width="44" height="13" rx="2" style="fill:var(--d-water)"/>
+  </g>
+
+  <!-- rurociąg: ciepła woda do szklarni i zimna z powrotem -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M247,103 Q296,58 345,64 Q398,70 438,114 L470,176 L492,216 L508,226" style="stroke:var(--core-c);stroke-width:6;opacity:.3"/>
+    <path class="flow" d="M247,103 Q296,58 345,64 Q398,70 438,114 L470,176 L492,216 L508,226" style="stroke:var(--core-c);stroke-width:3.4"/>
+    <path d="M508,226 L492,216 L470,176 L438,114 Q398,70 345,64 Q296,58 247,103" transform="translate(-9 -11)" style="stroke:var(--d-water);stroke-width:6;opacity:.3"/>
+    <path class="flow" d="M508,226 L492,216 L470,176 L438,114 Q398,70 345,64 Q296,58 247,103" transform="translate(-9 -11)" style="stroke:var(--d-water);stroke-width:3.4"/>
+  </g>
+
+  <!-- szklarnia na tarasie -->
+  <rect x="494" y="236" width="142" height="14" style="fill:var(--d-rock)"/>
+  <path class="flow" d="M500,243 L630,243" fill="none" stroke-linecap="round" style="stroke:var(--core-c);stroke-width:3"/>
+  <g>
+    <rect x="522" y="222" width="28" height="14" style="fill:var(--d-soil)"/><rect x="558" y="222" width="28" height="14" style="fill:var(--d-soil)"/><rect x="594" y="222" width="28" height="14" style="fill:var(--d-soil)"/>
+    <circle cx="531" cy="216" r="7" style="fill:var(--d-grass)"/><circle cx="542" cy="217" r="6" style="fill:var(--d-grass2)"/>
+    <circle cx="567" cy="215" r="7" style="fill:var(--d-grass)"/><circle cx="578" cy="216" r="6" style="fill:var(--d-grass2)"/>
+    <circle cx="569" cy="210" r="2.6" style="fill:var(--d-tomato)"/><circle cx="579" cy="212" r="2.6" style="fill:var(--d-tomato)"/>
+    <circle cx="603" cy="216" r="7" style="fill:var(--d-grass)"/><circle cx="614" cy="217" r="6" style="fill:var(--d-grass2)"/>
+  </g>
+  <rect x="538" y="198" width="24" height="3" rx="1.5" style="fill:var(--d-grow)"/>
+  <rect x="570" y="198" width="24" height="3" rx="1.5" style="fill:var(--d-grow)"/>
+  <polygon points="500,236 500,196 565,160 630,196 630,236" stroke-linejoin="round" style="fill:var(--d-glass);stroke:var(--d-frame);stroke-width:2.5"/>
+  <g style="stroke:var(--d-frame);stroke-width:1.6">
+    <line x1="532" y1="236" x2="532" y2="178"/><line x1="565" y1="236" x2="565" y2="160"/><line x1="598" y1="236" x2="598" y2="178"/>
+  </g>
+
+  <!-- drzewa: rekultywacja terenu -->
+  <g style="fill:var(--d-tree)">
+    <path d="M840,380 l-17,0 l17,-46 l17,46z"/><path d="M880,380 l-14,0 l14,-38 l14,38z"/><path d="M918,380 l-18,0 l18,-50 l18,50z"/>
+  </g>
+
+  <!-- numery kroków -->
+  <g style="stroke:var(--fg);stroke-width:1.4">
+    <line x1="388" y1="55" x2="368" y2="64"/>
+    <line x1="474" y1="138" x2="457" y2="148"/>
+    <line x1="565" y1="140" x2="565" y2="158"/>
+  </g>
+  <g style="fill:var(--badge-bg);stroke:var(--badge-fg);stroke-width:2">
+    <circle cx="345" cy="340" r="15"/><circle cx="378" cy="205" r="15"/><circle cx="402" cy="50" r="15"/><circle cx="486" cy="130" r="15"/><circle cx="565" cy="126" r="15"/>
+  </g>
+  <g text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-weight="600" font-size="17" style="fill:var(--badge-fg)">
+    <text x="345" y="346">1</text><text x="378" y="211">2</text><text x="402" y="56">3</text><text x="486" y="136">4</text><text x="565" y="132">5</text>
+  </g>
+</svg>
+    </div>
+    <p class="figcap">Przekrój hałdy (schemat, bez skali). Pomarańczowe pasy pokazują ruch ciepła, niebieskie powrót zimnej wody. Moduły stoją na powierzchni, bo nie znoszą wysokich temperatur wnętrza.</p>
+  </div>
+
+  <ol class="steps">
+    <li><h3>Żar w rdzeniu</h3><p>Węgiel utlenia się w głębi hałdy i wytwarza ciepło. Najgorętsze strefy znajdujemy kamerą termowizyjną i czujnikami temperatury.</p></li>
+    <li><h3>Rury odbioru ciepła</h3><p>W gorące miejsca wbijamy rury, pionowo i ukośnie. W środku jest czynnik, który paruje w niskiej temperaturze. Para unosi się, oddaje ciepło na górze, skrapla się i spływa z powrotem, tak jak w rurze cieplnej. Pompa nie jest potrzebna.</p></li>
+    <li><h3>Moduły termoelektryczne</h3><p>Na końcu rury, na powierzchni, jest gorąca strona modułu. Gdy druga strona jest zimna, w półprzewodnikach powstaje napięcie (zjawisko Seebecka) i płynie prąd.</p></li>
+    <li><h3>Obieg chłodzący</h3><p>Zimną stronę każdego modułu chłodzi woda w zamkniętym obiegu. Po drodze woda się nagrzewa, bo odbiera ciepło, którego moduł nie zamienił w prąd.</p></li>
+    <li><h3>Szklarnia</h3><p>Ciepła woda płynie do rur w szklarni na południowym zboczu. Prąd z modułów zasila pompy, wentylatory, czujniki i oświetlenie roślin.</p></li>
+  </ol>
+</section>
+
+<!-- ROZBUDOWANA SEKCJA 3D (THREE.JS + POWIĄZANIE Z KALKULATOREM + PINS + FALLBACK) -->
+<section id="model3d">
+  <h2>Interaktywny model 3D</h2>
+  <p>Obracaj model myszką lub palcem, przybliżaj, przełączaj przekrój hałdy i klikaj punkty informacyjne. Liczba rur cieplnych oraz intensywność żaru reagują na żywo na ustawienia w kalkulatorze.</p>
+
+  <div class="th3d-card">
+    <div class="th3d-controls">
+      <div class="th3d-btns" id="th3dCamBtns" role="group" aria-label="Widoki kamery 3D">
+        <button type="button" data-cam="overview" class="active">Cała instalacja</button>
+        <button type="button" data-cam="core">Rdzeń i rury</button>
+        <button type="button" data-cam="teg">Moduły TEG</button>
+        <button type="button" data-cam="gh">Szklarnia i obieg</button>
+      </div>
+      <div class="th3d-btns">
+        <button type="button" id="th3dCutBtn" aria-pressed="true">Przekrój: WŁ.</button>
+        <button type="button" id="th3dSpinBtn" aria-pressed="false">Obrót: WYŁ.</button>
+      </div>
+    </div>
+
+    <div id="th3d-stage" aria-label="Interaktywny model 3D układu Termo-Hałda">
+      <div class="th3d-hud">
+        <div class="th3d-tags">
+          <span class="th3d-tag"><i class="th3d-dot" style="background:#ff6a13"></i>Rdzeń tlenia</span>
+          <span class="th3d-tag"><i class="th3d-dot" style="background:#d99a00"></i>Moduły TEG (Seebeck)</span>
+          <span class="th3d-tag"><i class="th3d-dot" style="background:#d9480f"></i>Ciepła woda → Szklarnia</span>
+          <span class="th3d-tag"><i class="th3d-dot" style="background:#3b8fe0"></i>Powrót chłodnej wody</span>
+        </div>
+        <div class="th3d-sync" id="th3dSyncBadge">Studnie: 3 · Rdzeń: 400 °C</div>
+      </div>
+    </div>
+
+    <div class="th3d-btns" style="margin-top:10px" role="group" aria-label="Punkty informacyjne modelu 3D">
+      <button type="button" data-pin="core">1. Strefa żaru</button>
+      <button type="button" data-pin="seal">2. Uszczelnienie i rura cieplna</button>
+      <button type="button" data-pin="teg">3. Moduł Seebecka i chłodzenie</button>
+      <button type="button" data-pin="loop">4. Obieg wody do szklarni</button>
+      <button type="button" data-pin="recult">5. Szklarnia i rekultywacja</button>
+    </div>
+    <div class="th3d-pin-info" id="th3dPinInfo">
+      <strong>1. Strefa żaru:</strong> Utlenianie węgla wewnątrz skały płonnej podnosi temperaturę do kilkudziesięciu–kilkuset °C. Odbieranie ciepła obniża temperaturę wnętrza i spowalnia tlenie.
+    </div>
+    <p class="figcap">Model 3D zintegrowany z parametrami kalkulatora (liczba studni i temperatura rdzenia) oraz z punktami obrony projektu przed komisją ekspertów.</p>
+  </div>
+</section>
+
+<section id="rownania">
+  <h2>Jak to policzyć</h2>
+  <p>Cały układ opisuje siedem równań. Każde odpowiada jednemu krokowi z przekroju, a ich wyniki można sprawdzić w kalkulatorze niżej. Linijka „dla ustawień z kalkulatora” pod każdym równaniem zmienia się razem z suwakami.</p>
+
+  <div class="eqs">
+
+    <article class="eqcard">
+      <div class="eqhead"><span class="eqno">(1)</span><h3>Ile ciepła daje jedna studnia</h3></div>
+      <div class="eq"><var>Q&#775;</var><sub>s</sub> = <span class="frac"><span>2π · <var>k</var> · <var>L</var> · (<var>T</var><sub>rdz</sub> − <var>T</var><sub>rury</sub>)</span><span>ln(<var>r</var><sub>z</sub> / <var>r</var><sub>w</sub>)</span></span></div>
+      <p>To przewodzenie ciepła w skale wokół rury. Ciepło musi przepłynąć przez skałę, więc płynie tym wolniej, im gorzej skała przewodzi, im krótsza jest rura w gorącej strefie i im mniejsza różnica temperatur między rdzeniem a rurą. Wzór opisuje stan ustalony. W praktyce skała przy rurze stygnie i moc z czasem spada.</p>
+      <dl class="symbols">
+        <dt>Q&#775;<sub>s</sub></dt><dd>moc cieplna jednej studni [W]</dd>
+        <dt>k</dt><dd>przewodność cieplna skały [W/(m·K)], dla suchej skały płonnej zwykle 0,5 do 2</dd>
+        <dt>L</dt><dd>długość rury w gorącej strefie [m]</dd>
+        <dt>T<sub>rdz</sub>, T<sub>rury</sub></dt><dd>temperatura rdzenia i ścianki rury [°C]</dd>
+        <dt>r<sub>z</sub>, r<sub>w</sub></dt><dd>promień, z którego rura zbiera ciepło (przyjęto 1 m), i promień rury (0,05 m)</dd>
+      </dl>
+      <p class="live" id="live1"></p>
+    </article>
+
+    <article class="eqcard">
+      <div class="eqhead"><span class="eqno">(2)</span><h3>Napięcie z modułu</h3></div>
+      <div class="eq"><var>V</var> = <var>N</var> · <var>α</var> · (<var>T</var><sub>h</sub> − <var>T</var><sub>c</sub>)</div>
+      <p>Zjawisko Seebecka. W każdej parze półprzewodników różnica temperatur wytwarza małe napięcie. Moduł łączy szeregowo wiele par, więc napięcia się sumują. Im większa różnica temperatur między stroną gorącą i zimną, tym wyższe napięcie.</p>
+      <dl class="symbols">
+        <dt>V</dt><dd>napięcie bez obciążenia [V]</dd>
+        <dt>N</dt><dd>liczba par półprzewodników w module (przyjęto 127, jak w typowym module 40×40 mm)</dd>
+        <dt>α</dt><dd>współczynnik Seebecka jednej pary (przyjęto 350 µV/K, typowy dla tellurku bizmutu)</dd>
+        <dt>T<sub>h</sub>, T<sub>c</sub></dt><dd>temperatura strony gorącej i zimnej [°C lub K, liczy się różnica]</dd>
+      </dl>
+      <p class="live" id="live2"></p>
+    </article>
+
+    <article class="eqcard">
+      <div class="eqhead"><span class="eqno">(3)</span><h3>Moc jednego modułu</h3></div>
+      <div class="eq"><var>P</var><sub>max</sub> = <span class="frac"><span><var>V</var>²</span><span>4 <var>R</var><sub>i</sub></span></span></div>
+      <p>Moduł ma własny opór wewnętrzny. Największą moc oddaje wtedy, gdy opór odbiornika jest taki sam jak opór modułu. Wtedy połowa napięcia odkłada się na odbiorniku, co daje czynnik 4 w mianowniku.</p>
+      <dl class="symbols">
+        <dt>P<sub>max</sub></dt><dd>największa moc modułu [W]</dd>
+        <dt>R<sub>i</sub></dt><dd>opór wewnętrzny modułu (przyjęto 3,2 Ω)</dd>
+      </dl>
+      <p class="live" id="live3"></p>
+    </article>
+
+    <article class="eqcard">
+      <div class="eqhead"><span class="eqno">(4)</span><h3>Sprawność zamiany ciepła w prąd</h3></div>
+      <div class="eq"><var>η</var> = (1 − <span class="frac"><span><var>T</var><sub>c</sub></span><span><var>T</var><sub>h</sub></span></span>) · <span class="frac"><span><span class="rad">√(1 + <var>ZT</var>)</span> − 1</span><span><span class="rad">√(1 + <var>ZT</var>)</span> + <var>T</var><sub>c</sub> / <var>T</var><sub>h</sub></span></span></div>
+      <p>Pierwszy nawias to sprawność Carnota, czyli granica, której żaden silnik cieplny nie przekroczy przy tych temperaturach. Drugi czynnik mówi, jak bardzo materiał modułu jest od niej gorszy. Ma on wartość ZT, a dla tellurku bizmutu to zwykle około 0,8 do 1. Temperatury trzeba tu podać w kelwinach: K = °C + 273,15. W kalkulatorze wynik dodatkowo mnożymy przez współczynnik praktyczny, bo kontakty i warstwy między rurą a modułem zabierają część różnicy temperatur.</p>
+      <dl class="symbols">
+        <dt>η</dt><dd>sprawność, czyli jaka część ciepła zamienia się w prąd</dd>
+        <dt>ZT</dt><dd>bezwymiarowa miara jakości materiału termoelektrycznego</dd>
+      </dl>
+      <p class="live" id="live4"></p>
+    </article>
+
+    <article class="eqcard">
+      <div class="eqhead"><span class="eqno">(5)</span><h3>Bilans energii</h3></div>
+      <div class="eq"><var>n</var> · <var>Q&#775;</var><sub>s</sub> = <var>P</var><sub>el</sub> + <var>Q&#775;</var><sub>szkl</sub> + <var>Q&#775;</var><sub>straty</sub></div>
+      <p>Energia nie znika. Całe ciepło ze studni to prąd, ciepło dla szklarni i straty w rurociągu. Prąd to zwykle zaledwie kilka procent, a reszta zostaje jako ciepło, które i tak jest potrzebne roślinom. Straty rurociągu przyjęto jako 10% ciepła, które przeszło przez moduły.</p>
+      <dl class="symbols">
+        <dt>n</dt><dd>liczba studni</dd>
+        <dt>P<sub>el</sub></dt><dd>moc elektryczna, P<sub>el</sub> = η · n · Q&#775;<sub>s</sub> [W]</dd>
+        <dt>Q&#775;<sub>szkl</sub></dt><dd>ciepło dostarczone do szklarni [W]</dd>
+        <dt>Q&#775;<sub>straty</sub></dt><dd>straty cieplne rurociągu [W]</dd>
+      </dl>
+      <p class="live" id="live5"></p>
+    </article>
+
+    <article class="eqcard">
+      <div class="eqhead"><span class="eqno">(6)</span><h3>Ile wody musi płynąć</h3></div>
+      <div class="eq"><var>Q&#775;</var><sub>szkl</sub> = <var>ṁ</var> · <var>c</var> · (<var>T</var><sub>zas</sub> − <var>T</var><sub>pow</sub>)</div>
+      <p>Woda przenosi ciepło tym więcej, im większy jest jej przepływ i im bardziej się nagrzewa. Przekształcając wzór, dostajemy przepływ potrzebny do przeniesienia zadanej mocy. W kalkulatorze przyjęto różnicę 15 K między wodą zasilającą i powrotną.</p>
+      <dl class="symbols">
+        <dt>ṁ</dt><dd>strumień masy wody [kg/s]; 1 kg wody to około 1 litr</dd>
+        <dt>c</dt><dd>ciepło właściwe wody, 4180 J/(kg·K)</dd>
+        <dt>T<sub>zas</sub> − T<sub>pow</sub></dt><dd>różnica temperatur wody zasilającej i powrotnej [K]</dd>
+      </dl>
+      <p class="live" id="live6"></p>
+    </article>
+
+    <article class="eqcard">
+      <div class="eqhead"><span class="eqno">(7)</span><h3>Ile ciepła potrzebuje szklarnia</h3></div>
+      <div class="eq"><var>Q&#775;</var><sub>potrz</sub> = <var>U</var> · <var>A</var><sub>obud</sub> · (<var>T</var><sub>wew</sub> − <var>T</var><sub>zew</sub>)</div>
+      <p>Szklarnia traci ciepło przez szyby. Strata rośnie z powierzchnią obudowy i z różnicą temperatur między wnętrzem a zewnętrzem. Żeby utrzymać stałą temperaturę, instalacja musi dostarczać dokładnie tyle ciepła, ile ucieka. Powierzchnię obudowy przyjęto jako 2,2 razy powierzchnię podłogi, co pasuje do małej szklarni dwuspadowej.</p>
+      <dl class="symbols">
+        <dt>U</dt><dd>współczynnik przenikania ciepła przegrody [W/(m²·K)]; pojedyncze szkło ok. 6, poliwęglan komorowy ok. 3 do 4</dd>
+        <dt>A<sub>obud</sub></dt><dd>powierzchnia ścian i dachu [m²]</dd>
+        <dt>T<sub>wew</sub>, T<sub>zew</sub></dt><dd>temperatura w szklarni i na zewnątrz [°C]</dd>
+      </dl>
+      <p class="live" id="live7"></p>
+    </article>
+
+  </div>
+</section>
+
+<section id="kalkulator">
+  <h2>Sprawdź sam</h2>
+  <p>Przesuń suwaki i zobacz, jak zmienia się prąd, ciepło i pokrycie potrzeb szklarni. Wartości są orientacyjne. Prawdziwe liczby da dopiero pomiar na konkretnej hałdzie.</p>
+
+  <div class="presets" role="group" aria-label="Gotowe ustawienia">
+    <button type="button" data-preset="base">Ustawienia domyślne</button>
+    <button type="button" data-preset="weak">Słaby żar</button>
+    <button type="button" data-preset="frost">Mroźna zima</button>
+    <button type="button" data-preset="big">Większa instalacja</button>
+  </div>
+
+  <div class="strip" role="status" aria-live="polite">
+    <div><div class="lab">Prąd brutto</div><div class="val" id="sPel">–</div></div>
+    <div><div class="lab">Ciepło dla szklarni</div><div class="val" id="sQgh">–</div></div>
+    <div><div class="lab">Pokrycie potrzeb</div><div class="val" id="sCov">–</div></div>
+  </div>
+
+  <div class="inputs" id="inputs"></div>
+
+  <div class="notes" id="notes" aria-live="polite"></div>
+
+  <div class="results">
+    <div class="grp"><h3>Studnie</h3><dl>
+      <div class="r"><dt>Ciepło z jednej studni (1)</dt><dd id="rQw"></dd></div>
+      <div class="r"><dt>Ciepło ze wszystkich studni</dt><dd id="rQ"></dd></div>
+      <div class="r"><dt>Różnica temperatur rdzeń – rura</dt><dd id="rDTs"></dd></div>
+    </dl></div>
+    <div class="grp"><h3>Prąd</h3><dl>
+      <div class="r"><dt>Sprawność idealna (4)</dt><dd id="rEtaI"></dd></div>
+      <div class="r"><dt>Sprawność praktyczna</dt><dd id="rEta"></dd></div>
+      <div class="r"><dt>Moc elektryczna brutto</dt><dd id="rPel"></dd></div>
+      <div class="r"><dt>Po odjęciu potrzeb własnych</dt><dd id="rNet"></dd></div>
+      <div class="r"><dt>Produkcja w roku (8000 h)</dt><dd id="rYear"></dd></div>
+    </dl></div>
+    <div class="grp"><h3>Szklarnia</h3><dl>
+      <div class="r"><dt>Ciepło dla szklarni (5)</dt><dd id="rQgh"></dd></div>
+      <div class="r"><dt>Ciepło potrzebne (7)</dt><dd id="rNeed"></dd></div>
+      <div class="r"><dt>Pełne ogrzanie do temp. zewn.</dt><dd id="rTmin"></dd></div>
+      <div class="r"><dt>Przepływ wody (6)</dt><dd id="rFlow"></dd></div>
+    </dl></div>
+    <div class="grp"><h3>Moduły 40×40 mm</h3><dl>
+      <div class="r"><dt>Napięcie jednego modułu (2)</dt><dd id="rVoc"></dd></div>
+      <div class="r"><dt>Moc jednego modułu (3)</dt><dd id="rPmod"></dd></div>
+      <div class="r"><dt>Liczba modułów</dt><dd id="rNmod"></dd></div>
+      <div class="r"><dt>Powierzchnia modułów</dt><dd id="rAmod"></dd></div>
+    </dl></div>
+  </div>
+
+  <div class="panel">
+    <h3>Gdzie trafia ciepło</h3>
+    <div class="bar" id="bar" role="img" aria-label="Podział ciepła ze studni na prąd, ciepło dla szklarni i straty"></div>
+    <div class="legend" id="barLegend"></div>
+    <p style="margin:12px 0 0">Prąd to niewielki pasek, a to jest zgodne z równaniem (4). Najwięcej ciepła trafia do szklarni, dlatego w tym projekcie ciepło jest równie ważne jak prąd.</p>
+  </div>
+
+  <div class="panel">
+    <h3>Jaka temperatura rury jest najlepsza</h3>
+    <p>Im gorętsza strona modułu, tym lepsza sprawność. Ale im gorętsza rura, tym mniejsza różnica temperatur między rdzeniem a rurą, więc z hałdy płynie mniej ciepła. Moc elektryczna ma więc maksimum gdzieś pośrodku. Wykres liczy to z równań (1) i (4) przy pozostałych ustawieniach z suwaków.</p>
+    <div id="chart"></div>
+    <div class="legend" id="chartLegend"></div>
+  </div>
+</section>
+
+<!-- NOWA SEKCJA: PORÓWNANIE METOD I ARCHITEKTURA STEROWANIA -->
+<section id="porownanie">
+  <h2>Porównanie metod i sterowanie</h2>
+  <p>Na obronie eksperci często pytają, dlaczego nie zastosować wyłącznie tradycyjnych metod albo samej rury grzewczej bez modułów termoelektrycznych. Poniższe zestawienie porządkuje różnice i pokazuje bezpiecznikową logikę sterowania układem.</p>
+
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th>Kryterium</th>
+          <th>Tradycyjne gaszenie / zasypywanie</th>
+          <th>Sama rura grzewcza (bez TEG)</th>
+          <th>Termo-Hałda (rury + TEG + szklarnia)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Ryzyko powrotu tlenia</strong></td>
+          <td><span class="pill-warn">Wysokie</span> – po dostępie tlenu lub wyschnięciu proces potrafi wrócić</td>
+          <td><span class="pill-good">Niższe</span> – odbiór ciepła obniża temperaturę strefy żaru</td>
+          <td><span class="pill-good">Niższe</span> – ciągły odbiór ciepła + uszczelnienie gliną/bentonitem</td>
+        </tr>
+        <tr>
+          <td><strong>Energia elektryczna</strong></td>
+          <td>Brak (tylko koszty interwencji)</td>
+          <td>Brak (wymaga zasilania pomp z zewnątrz)</td>
+          <td><span class="pill-good">Lokalny prąd (efekt Seebecka)</span> na pompy, czujniki i oświetlenie</td>
+        </tr>
+        <tr>
+          <td><strong>Ciepło użytkowe</strong></td>
+          <td>Ulatuje bez pożytku w powietrze</td>
+          <td>Ogrzewanie / woda użytkowa</td>
+          <td><span class="pill-good">Podwójne użycie</span>: prąd na module + ciepło odpadowe do szklarni</td>
+        </tr>
+        <tr>
+          <td><strong>Wartość terenu i edukacja</strong></td>
+          <td>Teren pozostaje problemem i kosztem</td>
+          <td>Wsparcie cieplne</td>
+          <td><span class="pill-good">Szklarnia na zboczu</span>, uprawy i późniejsza rekultywacja/zalesienie</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="margin-top:28px">Pętla pomiarów, sterowania i bezpieczeństwa</h3>
+  <div class="ctrl-grid">
+    <div class="ctrl-box">
+      <div class="ctrl-step">Krok A · Pomiary</div>
+      <h3>Czujniki i termowizja</h3>
+      <p style="margin:0;color:var(--muted);font-size:.94rem">Kamera termowizyjna, czujniki temperatury w odwiertach oraz kontrola gazów wskazują strefy tlenia i ostrzegają przed anomaliami.</p>
+    </div>
+    <div class="ctrl-box">
+      <div class="ctrl-step">Krok B · Sterownik</div>
+      <h3>Reakcja na temperatury</h3>
+      <p style="margin:0;color:var(--muted);font-size:.94rem">Sterownik reguluje lub wyłącza pompy obiegowe, gdy temperatura wyjdzie poza bezpieczny zakres albo gdy zmieniają się warunki pracy.</p>
+    </div>
+    <div class="ctrl-box">
+      <div class="ctrl-step">Krok C · Zasilanie</div>
+      <h3>Prąd i bufor</h3>
+      <p style="margin:0;color:var(--muted);font-size:.94rem">Prąd z modułów zasila pompy, wentylatory, czujniki i oświetlenie, a nadwyżki mogą trafiać do akumulatorów lub sieci.</p>
+    </div>
+    <div class="ctrl-box">
+      <div class="ctrl-step">Krok D · Elastyczność</div>
+      <h3>Osiadanie i szczelność</h3>
+      <p style="margin:0;color:var(--muted);font-size:.94rem">Uszczelnienie gliną lub bentonitem ogranicza dopływ powietrza, a elastyczna konstrukcja i monitoring reagują na osiadanie hałdy.</p>
+    </div>
+  </div>
+</section>
+
+<section id="ograniczenia">
+  <h2>Zalety i ograniczenia</h2>
+  <div class="two">
+    <div>
+      <h3>Co to daje</h3>
+      <ul class="plain">
+        <li>Odbieranie ciepła obniża temperaturę wnętrza, więc proces tlenia słabnie, a gazów i ryzyka pożaru jest mniej.</li>
+        <li>Energia pochodzi z ciepła, które i tak powstaje, więc nie spalamy dodatkowego paliwa.</li>
+        <li>Moduły nie mają części ruchomych, nic się w nich mechanicznie nie zużywa i prawie nie wymagają obsługi.</li>
+        <li>Szklarnia daje żywność blisko odbiorcy i miejsca pracy na terenie, który do tej pory był tylko kłopotem.</li>
+        <li>Po wystygnięciu hałdę można zrekultywować i zalesić, a instalację przenieść na kolejną.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Co może pójść źle</h3>
+      <ul class="plain">
+        <li>Moduły zamieniają w prąd tylko kilka procent ciepła, więc prąd jest dodatkiem, a nie elektrownią.</li>
+        <li>Typowe moduły z tellurku bizmutu wytrzymują około 200 °C, więc muszą stać na powierzchni, na końcu rur.</li>
+        <li>Gazy w hałdzie są agresywne, więc rury muszą być odporne na korozję i szczelne.</li>
+        <li>Każdy otwór może zasysać powietrze i podsycać ogień, dlatego trzeba go dokładnie uszczelnić gliną lub bentonitem.</li>
+        <li>Hałda osiada, więc instalacja musi być elastyczna i stale monitorowana czujnikami temperatury i gazów.</li>
+        <li>Moc studni z czasem spada, bo skała przy rurze stygnie. Trzeba ją mierzyć, a nie zakładać na zawsze.</li>
+        <li>Nie każda hałda tli się dość mocno, a prace wymagają zgody właściciela terenu i spełnienia przepisów bezpieczeństwa.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="margin-top:36px">Od pomysłu do instalacji</h3>
+  <ol class="steps">
+    <li><h3>Pomiary</h3><p>Kamera termowizyjna, czujniki temperatury w odwiertach i pomiar gazów pokazują, gdzie i jak mocno hałda się tli.</p></li>
+    <li><h3>Instalacja pilotażowa</h3><p>Jedna studnia, kilka modułów i licznik energii. Wystarczy, żeby zmierzyć prawdziwą moc.</p></li>
+    <li><h3>Porównanie z obliczeniami</h3><p>Zmierzone wartości wpisujemy w kalkulator i poprawiamy założenia, na przykład przewodność skały.</p></li>
+    <li><h3>Rozbudowa</h3><p>Dopiero potem dokładamy kolejne rury i moduły, zgodnie z tym, co pokazał pilotaż.</p></li>
+  </ol>
+
+  <h3 style="margin-top:36px">Orientacyjny model pilotażu i wdrożenia</h3>
+  <div class="cost-grid">
+    <div class="cost-card">
+      <div class="ctrl-step">Etap 1 · Pilotaż badawczy</div>
+      <h3>Jedna studnia i pomiary</h3>
+      <div class="cost-total">Rząd wielkości: pilotaż</div>
+      <p style="margin:0;color:var(--muted);font-size:.94rem">Zaczynamy od jednej studni, czujników temperatury i gazów, uszczelnienia gliną/bentonitem oraz kilku modułów z licznikiem energii. Celem jest zmierzenie rzeczywistego odbioru ciepła przed rozbudową.</p>
+    </div>
+    <div class="cost-card">
+      <div class="ctrl-step">Etap 2 · Skalowanie na hałdzie</div>
+      <h3>Kolejne studnie i szklarnia</h3>
+      <div class="cost-total">Wiele hałd w regionie</div>
+      <p style="margin:0;color:var(--muted);font-size:.94rem">Na Górnym Śląsku i innych obszarach górniczych hałd jest wiele. Po potwierdzeniu wyników w pilotażu dokłada się rury i moduły, a po wygaśnięciu ciepła teren można zrekultywować i zalesić.</p>
+    </div>
+  </div>
+</section>
+
+<section id="makieta">
+  <h2>Makieta</h2>
+  <p>Makieta pokazuje przekrój hałdy w formie stożka z papier-mâché, w którego środku świeci lampka udająca żar, a w stożek są wetknięte rurki symbolizujące odbiór ciepła. Na zboczu stoi mała szklarnia zrobiona z plastikowych butelek, w której widać, dokąd trafia odzyskane ciepło. Całość uzupełnia rysunek techniczny przekroju z opisanymi warstwami, rurami, modułami i obiegiem wody oraz model 3D wykonany w Blenderze.</p>
+</section>
+
+<section id="zalozenia">
+  <h2>Przyjęte założenia</h2>
+  <p class="assume">Kalkulator daje rząd wielkości, a nie dokładny wynik. Stałe w obliczeniach to wartości typowe dla modułów z tellurku bizmutu i małej szklarni, dobrane orientacyjnie.</p>
+  <ul class="plain assume">
+    <li>Promień zbierania ciepła <code>r<sub>z</sub> = 1 m</code>, promień rury <code>r<sub>w</sub> = 0,05 m</code>.</li>
+    <li>Moduł 40×40 mm: <code>N = 127</code> par, <code>α = 350 µV/K</code>, <code>R<sub>i</sub> = 3,2 Ω</code>, przewodność cieplna około <code>0,5 W/K</code>.</li>
+    <li>Liczba modułów to ciepło ze wszystkich studni podzielone przez ciepło przepuszczane przez jeden moduł, czyli <code>0,5 W/K × (T<sub>h</sub> − T<sub>c</sub>)</code>.</li>
+    <li>Straty rurociągu 10%, różnica temperatur wody 15 K, ciepło właściwe wody 4180 J/(kg·K).</li>
+    <li>Powierzchnia obudowy szklarni to 2,2 × powierzchnia podłogi.</li>
+    <li>Praca 8000 godzin w roku do oszacowania rocznej produkcji prądu.</li>
+    <li>Moc modułu z równania (3) i całkowita moc z równania (4) to dwa niezależne oszacowania tej samej wielkości. Dają ten sam rząd wielkości, ale nie muszą się zgadzać co do waty.</li>
+  </ul>
+</section>
+
+<footer>Termo-Hałda · projekt szkolny z zakresu ekologii i odnawialnych źródeł energii</footer>
+
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var K = 273.15, RZ = 1, RW = 0.05, NPAIR = 127, ALPHA = 350e-6, RI = 3.2, KMOD = 0.5,
+      CW = 4180, DTW = 15, LOSS = 0.10, AENV = 2.2, HOURS = 8000, TMAXMOD = 200;
+
+  var FIELDS = [
+    {g:'Hałda i studnie', items:[
+      {id:'n',    label:'Liczba studni',                    unit:'szt.',      min:1,   max:12,  step:1,    val:3,   d:0},
+      {id:'Tcore',label:'Temperatura rdzenia',              unit:'°C',        min:200, max:700, step:10,   val:400, d:0},
+      {id:'L',    label:'Długość rury w gorącej strefie',   unit:'m',         min:3,   max:15,  step:0.5,  val:8,   d:1},
+      {id:'k',    label:'Przewodność cieplna skały',        unit:'W/(m·K)',   min:0.5, max:3,   step:0.1,  val:1.5, d:1}
+    ]},
+    {g:'Moduły TEG', items:[
+      {id:'Th',   label:'Gorąca strona modułu (ścianka rury)', unit:'°C',     min:80,  max:300, step:5,    val:180, d:0},
+      {id:'Tc',   label:'Zimna strona modułu',              unit:'°C',        min:20,  max:80,  step:1,    val:40,  d:0},
+      {id:'ZT',   label:'Współczynnik jakości ZT',          unit:'',          min:0.4, max:1.5, step:0.05, val:0.8, d:2},
+      {id:'eff',  label:'Sprawność praktyczna do idealnej', unit:'%',         min:40,  max:100, step:5,    val:70,  d:0}
+    ]},
+    {g:'Szklarnia i zasilanie', items:[
+      {id:'A',    label:'Powierzchnia podłogi',             unit:'m²',        min:20,  max:300, step:5,    val:60,  d:0},
+      {id:'U',    label:'Przenikanie ciepła U',             unit:'W/(m²·K)',  min:2,   max:7,   step:0.1,  val:4,   d:1},
+      {id:'Tin',  label:'Temperatura w szklarni',           unit:'°C',        min:10,  max:25,  step:1,    val:15,  d:0},
+      {id:'Tout', label:'Temperatura na zewnątrz',          unit:'°C',        min:-25, max:10,  step:1,    val:-5,  d:0},
+      {id:'Pown', label:'Własne zapotrzebowanie na prąd',   unit:'W',         min:50,  max:600, step:10,   val:200, d:0}
+    ]}
+  ];
+  var ALL = [];
+  FIELDS.forEach(function(g){ g.items.forEach(function(it){ ALL.push(it); }); });
+
+  var PRESETS = {
+    base:  {},
+    weak:  {Tcore:250, Th:150},
+    frost: {Tout:-20},
+    big:   {n:8, A:200}
+  };
+
+  function nf(d){ return new Intl.NumberFormat('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+  function f(x,d){ return nf(d===undefined?1:d).format(x); }
+  function $(id){ return document.getElementById(id); }
+  function T(id,txt){ var e=$(id); if(e) e.textContent = txt; }
+
+  function etaOf(Th, Tc, ZT){
+    var ThK = Th + K, TcK = Tc + K;
+    var carnot = Math.max(0, 1 - TcK/ThK);
+    var s = Math.sqrt(1 + ZT);
+    return carnot * (s - 1) / (s + TcK/ThK);
+  }
+
+  function calc(p){
+    var G = 2*Math.PI*p.k*p.L / Math.log(RZ/RW);            // W/K jednej studni
+    var dTs = Math.max(0, p.Tcore - p.Th);
+    var Qw = G * dTs;                                        // (1)
+    var Q = Qw * p.n;
+    var etaI = etaOf(p.Th, p.Tc, p.ZT);                      // (4)
+    var eta = etaI * p.eff;
+    var Pel = eta * Q;
+    var through = Q - Pel;
+    var Qgh = through * (1 - LOSS);
+    var Qloss = through * LOSS;                              // (5)
+    var UA = p.U * AENV * p.A;
+    var need = Math.max(0, UA * (p.Tin - p.Tout));           // (7)
+    var cover = need > 0 ? Math.min(1, Qgh/need) : 1;
+    var Tmin = p.Tin - Qgh/UA;
+    var mdot = Qgh / (CW * DTW);                             // (6)
+    var dT = Math.max(0, p.Th - p.Tc);
+    var Voc = NPAIR * ALPHA * dT;                            // (2)
+    var Pmod = Voc*Voc / (4*RI);                             // (3)
+    var nMod = (dT > 0 && Q > 0) ? Math.ceil(Q / (KMOD*dT)) : 0;
+    return {G:G, dTs:dTs, Qw:Qw, Q:Q, etaI:etaI, eta:eta, Pel:Pel, Qgh:Qgh, Qloss:Qloss, need:need,
+            cover:cover, Tmin:Tmin, mdot:mdot, lpm:mdot*60, Voc:Voc, Pmod:Pmod, nMod:nMod,
+            aMod:nMod*0.0016, net:Pel - p.Pown, year:Pel*HOURS/1000, surplus:Math.max(0, Qgh-need)};
+  }
+
+  // --- budowa suwaków ---
+  var host = $('inputs');
+  FIELDS.forEach(function(g){
+    var fs = document.createElement('fieldset');
+    var lg = document.createElement('legend'); lg.textContent = g.g; fs.appendChild(lg);
+    g.items.forEach(function(it){
+      var d = document.createElement('div'); d.className = 'fld';
+      d.innerHTML = '<div class="row"><label for="in-'+it.id+'">'+it.label+'</label><output id="out-'+it.id+'" for="in-'+it.id+'"></output></div>' +
+        '<input type="range" id="in-'+it.id+'" min="'+it.min+'" max="'+it.max+'" step="'+it.step+'" value="'+it.val+'">';
+      fs.appendChild(d);
+    });
+    host.appendChild(fs);
+  });
+
+  function readState(){
+    var s = {};
+    ALL.forEach(function(it){ s[it.id] = parseFloat($('in-'+it.id).value); });
+    return s;
+  }
+
+  var lastChart = null;
+
+  function update(){
+    var s = readState();
+    ALL.forEach(function(it){
+      T('out-'+it.id, f(s[it.id], it.d) + (it.unit ? '\u00a0'+it.unit : ''));
+    });
+    var p = Object.assign({}, s, {eff: s.eff/100});
+    var r = calc(p);
+
+    T('sPel', f(r.Pel,0)+' W');
+    T('sQgh', f(r.Qgh/1000,1)+' kW');
+    T('sCov', f(r.cover*100,0)+'%');
+
+    T('rQw',   f(r.Qw/1000,2)+' kW');
+    T('rQ',    f(r.Q/1000,1)+' kW');
+    T('rDTs',  f(r.dTs,0)+' K');
+    T('rEtaI', f(r.etaI*100,1)+'%');
+    T('rEta',  f(r.eta*100,1)+'%');
+    T('rPel',  f(r.Pel,0)+' W');
+    T('rNet',  f(r.net,0)+' W');
+    $('rNet').className = r.net < 0 ? 'bad' : '';
+    T('rYear', f(r.year,0)+' kWh');
+    T('rQgh',  f(r.Qgh/1000,1)+' kW');
+    T('rNeed', f(r.need/1000,1)+' kW');
+    T('rTmin', f(r.Tmin,0)+' °C');
+    T('rFlow', f(r.lpm,1)+' l/min');
+    T('rVoc',  f(r.Voc,1)+' V');
+    T('rPmod', f(r.Pmod,1)+' W');
+    T('rNmod', f(r.nMod,0)+' szt.');
+    T('rAmod', f(r.aMod,2)+' m²');
+
+    T('live1', 'Dla ustawień z kalkulatora: '+f(r.Qw/1000,2)+' kW z jednej studni, razem '+f(r.Q/1000,1)+' kW.');
+    T('live2', 'Dla ustawień z kalkulatora: '+f(r.Voc,1)+' V na jednym module (różnica '+f(Math.max(0,p.Th-p.Tc),0)+' K).');
+    T('live3', 'Dla ustawień z kalkulatora: ok. '+f(r.Pmod,1)+' W na jednym module.');
+    T('live4', 'Dla ustawień z kalkulatora: η idealna '+f(r.etaI*100,1)+'%, praktyczna '+f(r.eta*100,1)+'%.');
+    T('live5', 'Dla ustawień z kalkulatora: '+f(r.Q/1000,1)+' kW = '+f(r.Pel/1000,2)+' kW prądu + '+f(r.Qgh/1000,1)+' kW dla szklarni + '+f(r.Qloss/1000,1)+' kW strat.');
+    T('live6', 'Dla ustawień z kalkulatora: '+f(r.mdot,2)+' kg/s, czyli ok. '+f(r.lpm,1)+' l/min.');
+    T('live7', 'Dla ustawień z kalkulatora: szklarnia potrzebuje '+f(r.need/1000,1)+' kW.');
+
+    // uwagi
+    var notes = [];
+    if (p.Th >= p.Tcore) notes.push(['','Gorąca strona modułu nie może być cieplejsza niż rdzeń hałdy. Ciepło nie płynie, więc wynik jest zerowy. Obniż temperaturę rury albo podnieś temperaturę rdzenia.']);
+    else {
+      if (p.Th > TMAXMOD) notes.push(['','Gorąca strona ma więcej niż ok. '+TMAXMOD+' °C. Typowe moduły z tellurku bizmutu tego nie wytrzymają i potrzebne byłyby droższe moduły wysokotemperaturowe.']);
+      if (p.Th - p.Tc < 40) notes.push(['','Różnica temperatur na module jest mała, więc prąd będzie bardzo słaby.']);
+    }
+    if (r.Q > 0 && r.net < 0) notes.push(['','Prąd z modułów nie pokrywa własnego zapotrzebowania. Pompy i wentylatory trzeba by dodatkowo zasilić z sieci lub akumulatora.']);
+    if (r.Q > 0) {
+      if (r.cover >= 1) notes.push(['ok','Ciepła wystarcza na pełne ogrzanie szklarni. Nadwyżka '+f(r.surplus/1000,1)+' kW mogłaby ogrzać na przykład sąsiedni budynek.']);
+      else notes.push(['','Szklarnia nie jest w pełni ogrzana, brakuje '+f((r.need-r.Qgh)/1000,1)+' kW. Dodaj studnie, zmniejsz szklarnię albo popraw jej izolację (niższe U).']);
+    }
+    var nh = $('notes'); nh.innerHTML = '';
+    notes.forEach(function(n){
+      var d = document.createElement('div'); d.className = 'note' + (n[0] ? ' '+n[0] : ''); d.textContent = n[1]; nh.appendChild(d);
+    });
+
+    // pasek bilansu
+    var parts = [
+      {n:'Prąd', v:r.Pel, c:'var(--seg-el)'},
+      {n:'Ciepło dla szklarni', v:r.Qgh, c:'var(--seg-heat)'},
+      {n:'Straty rurociągu', v:r.Qloss, c:'var(--seg-loss)'}
+    ];
+    var tot = parts.reduce(function(a,b){ return a + b.v; }, 0);
+    var bar = $('bar'), lg = $('barLegend'); bar.innerHTML = ''; lg.innerHTML = '';
+    parts.forEach(function(pt){
+      var sp = document.createElement('span');
+      sp.style.background = pt.c;
+      sp.style.width = (tot > 0 ? pt.v/tot*100 : 0) + '%';
+      bar.appendChild(sp);
+      var li = document.createElement('span');
+      li.innerHTML = '<i style="background:'+pt.c+'"></i>';
+      li.appendChild(document.createTextNode(pt.n+': '+(tot>0 ? f(pt.v/tot*100,1)+'% ('+f(pt.v/1000,2)+' kW)' : '–')));
+      lg.appendChild(li);
+    });
+
+    // wykres mocy od temperatury rury
+    var pts = [], best = {T:null, P:-1};
+    for (var t = 60; t <= 300; t += 2) {
+      var rr = calc(Object.assign({}, p, {Th:t}));
+      pts.push([t, rr.Pel]);
+      if (rr.Pel > best.P) best = {T:t, P:rr.Pel};
+    }
+    lastChart = {pts:pts, cur:{T:p.Th, P:r.Pel}, best:best};
+    drawChart();
+    T('chartLegendText', '');
+    var cl = $('chartLegend');
+    cl.innerHTML = '<span><i style="background:var(--ember)"></i>Twoje ustawienie: '+f(p.Th,0)+' °C, '+f(r.Pel,0)+' W</span>' +
+                   '<span><i style="background:var(--moss)"></i>Maksimum: '+(best.P>0?f(best.T,0)+' °C, '+f(best.P,0)+' W':'brak')+'</span>';
+
+    // Synchronizacja z modelem 3D
+    window.dispatchEvent(new CustomEvent('termo:params', {
+      detail: { wells: s.n, tCore: s.Tcore, pel: r.Pel, qgh: r.Qgh }
+    }));
+  }
+
+  function niceMax(v){
+    if (!(v > 0)) return 1;
+    var e = Math.pow(10, Math.floor(Math.log10(v))), m = v/e;
+    var nm = m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10;
+    return nm*e;
+  }
+
+  function drawChart(){
+    if (!lastChart) return;
+    var el = $('chart');
+    var W = Math.max(300, el.clientWidth || 600), H = 280;
+    var ml = 54, mr = 14, mt = 14, mb = 42, X0 = 60, X1 = 300;
+    var maxP = 0; lastChart.pts.forEach(function(q){ if (q[1] > maxP) maxP = q[1]; });
+    var yMax = niceMax(maxP * 1.1);
+    function xs(t){ return ml + (t - X0)/(X1 - X0)*(W - ml - mr); }
+    function ys(v){ return mt + (1 - v/yMax)*(H - mt - mb); }
+    var g = '';
+    g += '<rect x="'+xs(TMAXMOD)+'" y="'+mt+'" width="'+(xs(X1)-xs(TMAXMOD))+'" height="'+(H-mt-mb)+'" style="fill:var(--ember);opacity:.09"/>';
+    g += '<text x="'+(xs(X1)-6)+'" y="'+(mt+14)+'" text-anchor="end">powyżej ok. 200 °C</text>';
+    g += '<text x="'+(xs(X1)-6)+'" y="'+(mt+28)+'" text-anchor="end">poza zakresem typowych modułów</text>';
+    for (var i = 0; i <= 5; i++) {
+      var v = yMax*i/5, y = ys(v);
+      g += '<line x1="'+ml+'" x2="'+(W-mr)+'" y1="'+y+'" y2="'+y+'" style="stroke:var(--line);stroke-width:1"/>';
+      g += '<text x="'+(ml-8)+'" y="'+(y+4)+'" text-anchor="end">'+f(v, yMax < 10 ? 1 : 0)+'</text>';
+    }
+    for (var t = X0; t <= X1; t += 40) {
+      g += '<text x="'+xs(t)+'" y="'+(H-mb+18)+'" text-anchor="middle">'+t+'</text>';
+    }
+    g += '<text x="'+(ml+(W-ml-mr)/2)+'" y="'+(H-6)+'" text-anchor="middle">Temperatura gorącej strony modułu T<tspan baseline-shift="sub" font-size="9">h</tspan> [°C]</text>';
+    g += '<text transform="translate(14 '+(mt+(H-mt-mb)/2)+') rotate(-90)" text-anchor="middle">Moc elektryczna [W]</text>';
+    var d = lastChart.pts.map(function(q, i){ return (i ? 'L' : 'M') + xs(q[0]).toFixed(1) + ',' + ys(q[1]).toFixed(1); }).join(' ');
+    g += '<path d="'+d+'" fill="none" stroke-linejoin="round" style="stroke:var(--ember);stroke-width:2.5"/>';
+    var b = lastChart.best;
+    if (b.P > 0) g += '<circle cx="'+xs(b.T)+'" cy="'+ys(b.P)+'" r="6" fill="none" style="stroke:var(--moss);stroke-width:2.5"/>';
+    var c = lastChart.cur;
+    var cx = Math.min(X1, Math.max(X0, c.T));
+    g += '<line x1="'+xs(cx)+'" x2="'+xs(cx)+'" y1="'+ys(c.P)+'" y2="'+(H-mb)+'" stroke-dasharray="3 4" style="stroke:var(--ember);stroke-width:1.2"/>';
+    g += '<circle cx="'+xs(cx)+'" cy="'+ys(c.P)+'" r="4.5" style="fill:var(--ember)"/>';
+    el.innerHTML = '<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Wykres mocy elektrycznej w zależności od temperatury gorącej strony modułu">'+g+'</svg>';
+  }
+
+  ALL.forEach(function(it){ $('in-'+it.id).addEventListener('input', update); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-preset]'), function(b){
+    b.addEventListener('click', function(){
+      var pr = PRESETS[b.getAttribute('data-preset')] || {};
+      ALL.forEach(function(it){ $('in-'+it.id).value = (pr[it.id] !== undefined) ? pr[it.id] : it.val; });
+      update();
+    });
+  });
+  var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(drawChart, 80); });
+
+  // --- PANEL KONFERENCYJNY: MOTYW, TRYB PROJEKTOR I SZYBKIE Q&A ---
+  var themeBtn = $('btnThemeToggle');
+  var themeModes = ['auto', 'light', 'dark'];
+  var themeIdx = 0;
+  function applyTheme(){
+    var m = themeModes[themeIdx];
+    if (m === 'auto') {
+      document.documentElement.removeAttribute('data-theme');
+      themeBtn.textContent = 'Motyw: Auto';
+    } else {
+      document.documentElement.setAttribute('data-theme', m);
+      themeBtn.textContent = 'Motyw: ' + (m === 'light' ? 'Jasny' : 'Ciemny');
+    }
+    drawChart();
+  }
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function(){
+      themeIdx = (themeIdx + 1) % themeModes.length;
+      applyTheme();
+    });
+  }
+
+  var projBtn = $('btnProjectorToggle');
+  if (projBtn) {
+    projBtn.addEventListener('click', function(){
+      var on = document.body.classList.toggle('projector-mode');
+      projBtn.setAttribute('aria-pressed', String(on));
+      projBtn.textContent = 'Tryb projektor: ' + (on ? 'WŁ.' : 'WYŁ.');
+      setTimeout(drawChart, 60);
+    });
+  }
+
+  var QA_ANSWERS = {
+    oxygen: {
+      t: 'Odpowiedź Q&A — Ryzyko dopływu powietrza i podsycenia ognia',
+      b: 'Rury odbioru ciepła są zamknięte dla gazów zewnętrznych, a miejsca wbicia uszczelniamy gliną lub bentonitem. Odbiór ciepła obniża temperaturę wnętrza i spowalnia tlenie, a czujniki temperatury i gazów pozwalają kontrolować pracę układu.'
+    },
+    efficiency: {
+      t: 'Odpowiedź Q&A — Niska sprawność elektryczna modułów termoelektrycznych',
+      b: 'Sprawność zamiany ciepła w sam prąd wynosi zaledwie kilka procent, dlatego prąd traktujemy jako dodatek (do zasilania pomp, wentylatorów, czujników i oświetlenia), a ciepło odpadowe po stronie chłodnej grzeje wodę w obiegu szklarni.'
+    },
+    subsidence: {
+      t: 'Odpowiedź Q&A — Osiadanie gruntu i agresywne gazy w hałdzie',
+      b: 'Hałda potrafi osiadać, a w jej wnętrzu występują gazy takie jak CO, CO₂ czy SO₂. Dlatego rury muszą być odporne na korozję i szczelne, instalacja elastyczna, a moduły umieszczamy na powierzchni — nie w samym żarze.'
+    },
+    pilot: {
+      t: 'Odpowiedź Q&A — Pilotaż, skalowanie i co po wygaśnięciu hałdy',
+      b: 'Najpierw wykonujemy pomiary (termowizja, czujniki, gazy) i mały pilotaż, aby zmierzyć rzeczywisty odbiór ciepła przed rozbudową. Gdy hałda ostygnie, teren można zrekultywować i zalesić, a pozostałą infrastrukturę wykorzystać do ogrzewania innych obiektów.'
+    }
+  };
+  var qaDrawer = $('qaDrawer'), qaTitle = $('qaTitle'), qaBody = $('qaBody');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-qa]'), function(btn){
+    btn.addEventListener('click', function(){
+      var key = btn.getAttribute('data-qa');
+      var item = QA_ANSWERS[key];
+      if (!item) return;
+      var wasActive = btn.classList.contains('active') && qaDrawer.classList.contains('open');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-qa]'), function(b){ b.classList.remove('active'); });
+      if (wasActive) {
+        qaDrawer.classList.remove('open');
+      } else {
+        btn.classList.add('active');
+        qaTitle.textContent = item.t;
+        qaBody.textContent = item.b;
+        qaDrawer.classList.add('open');
+      }
+    });
+  });
+
+  // --- PUNKTY INFORMACYJNE POD MODELEM 3D ---
+  var PINS = {
+    core:   '<strong>1. Strefa żaru:</strong> Utlenianie węgla wewnątrz skały płonnej podnosi temperaturę do kilkudziesięciu–kilkuset °C. Odbieranie ciepła obniża temperaturę wnętrza i spowalnia tlenie.',
+    seal:   '<strong>2. Uszczelnienie i rura cieplna:</strong> Rury wbite w najgorętsze strefy przenoszą ciepło ku górze (czynnik paruje i skrapla się), a przejścia uszczelniamy gliną lub bentonitem, aby ograniczyć dopływ powietrza.',
+    teg:    '<strong>3. Moduł Seebecka i chłodzenie:</strong> Moduły stoją na powierzchni (nie w żarze). Różnica temperatur wytwarza napięcie i prąd, a chłodzenie wodą w obiegu zamkniętym przechwytuje ciepło odpadowe.',
+    loop:   '<strong>4. Obieg wody do szklarni:</strong> Podgrzana woda płynie rurociągiem do szklarni na południowym zboczu, a sterownik reguluje lub wyłącza pompy przy zbyt wysokiej albo zbyt niskiej temperaturze.',
+    recult: '<strong>5. Szklarnia i rekultywacja:</strong> Szklarnia z uprawami działa na zboczu, a po wystygnięciu hałdy teren można zrekultywować i zalesić, wykorzystując infrastrukturę do innych celów grzewczych.'
+  };
+  var pinInfo = $('th3dPinInfo');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-pin]'), function(btn){
+    btn.addEventListener('click', function(){
+      var k = btn.getAttribute('data-pin');
+      if (PINS[k] && pinInfo) pinInfo.innerHTML = PINS[k];
+    });
+  });
+
+  update();
+})();
+</script>
+
+<!-- MODUŁ 3D THREE.JS (Z SYNCHRONIZACJĄ KALKULATORA I AWARYJNYM FALLBACKIEM OFFLINE) -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+const stage = document.getElementById('th3d-stage');
+const syncBadge = document.getElementById('th3dSyncBadge');
+
+function showFallback(msg) {
+  if (!stage) return;
+  const fb = document.createElement('div');
+  fb.className = 'th3d-fallback';
+  fb.textContent = msg;
+  stage.appendChild(fb);
+}
+
+try {
+  const THREE = await import('three');
+  const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+
+  if (stage) {
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0c1117);
+    scene.fog = new THREE.FogExp2(0x0c1117, 0.015);
+
+    const camera = new THREE.PerspectiveCamera(42, Math.max(1, stage.clientWidth) / Math.max(1, stage.clientHeight), 0.1, 140);
+    camera.position.set(10.8, 7.4, 13.8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    stage.insertBefore(renderer.domElement, stage.firstChild);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 4;
+    controls.maxDistance = 32;
+    controls.maxPolarAngle = Math.PI * 0.495;
+    controls.target.set(0.8, 1.9, 0);
+
+    const hemiLight = new THREE.HemisphereLight(0xbcd4ea, 0x26201a, 0.8);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff1dc, 1.85);
+    sunLight.position.set(12, 18, 10);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    const sd = 14;
+    sunLight.shadow.camera.left = -sd;
+    sunLight.shadow.camera.right = sd;
+    sunLight.shadow.camera.top = sd;
+    sunLight.shadow.camera.bottom = -sd;
+    sunLight.shadow.bias = -0.0008;
+    scene.add(sunLight);
+
+    const coreLight = new THREE.PointLight(0xff5a14, 7.5, 12, 1.5);
+    coreLight.position.set(-1.2, 1.4, 0.2);
+    scene.add(coreLight);
+
+    const world = new THREE.Group();
+    scene.add(world);
+
+    // Podłoże
+    const baseGround = new THREE.Mesh(
+      new THREE.BoxGeometry(22, 1.2, 16),
+      new THREE.MeshStandardMaterial({ color: 0x3b332b, roughness: 0.92 })
+    );
+    baseGround.position.set(1, -0.6, 0);
+    baseGround.receiveShadow = true;
+    world.add(baseGround);
+
+    const grassTop = new THREE.Mesh(
+      new THREE.BoxGeometry(22.05, 0.16, 16.05),
+      new THREE.MeshStandardMaterial({ color: 0x2e5b32, roughness: 0.88 })
+    );
+    grassTop.position.set(1, 0.02, 0);
+    grassTop.receiveShadow = true;
+    world.add(grassTop);
+
+    // Stożek hałdy z przekrojem
+    let isCutaway = true;
+    const heapCenter = new THREE.Vector3(-1.4, 0, 0);
+
+    function buildHeapShell(cutaway) {
+      const thetaStart = cutaway ? Math.PI * 0.22 : 0;
+      const thetaLength = cutaway ? Math.PI * 1.52 : Math.PI * 2;
+      const geo = new THREE.CylinderGeometry(1.15, 5.8, 4.6, 48, 12, false, thetaStart, thetaLength);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+        const r = Math.hypot(vx, vz);
+        if (r > 0.2) {
+          const wobble = 1 + 0.045 * Math.sin(vx * 1.7 + vy * 2.1) * Math.cos(vz * 1.5);
+          pos.setX(i, vx * wobble);
+          pos.setZ(i, vz * wobble);
+        }
+      }
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    const heapMesh = new THREE.Mesh(
+      buildHeapShell(isCutaway),
+      new THREE.MeshStandardMaterial({ color: 0x33363a, roughness: 0.92, metalness: 0.05, side: THREE.DoubleSide })
+    );
+    heapMesh.position.set(heapCenter.x, 2.3, heapCenter.z);
+    heapMesh.castShadow = true;
+    heapMesh.receiveShadow = true;
+    world.add(heapMesh);
+
+    const slopeRing = new THREE.Mesh(
+      new THREE.CylinderGeometry(4.4, 5.95, 1.35, 48, 1, true, Math.PI * 0.22, Math.PI * 1.52),
+      new THREE.MeshStandardMaterial({ color: 0x3a6e3d, roughness: 0.9, side: THREE.DoubleSide })
+    );
+    slopeRing.position.set(heapCenter.x, 0.68, heapCenter.z);
+    world.add(slopeRing);
+
+    // Żarzący rdzeń
+    const coreGroup = new THREE.Group();
+    coreGroup.position.set(heapCenter.x + 0.2, 1.35, 0.15);
+    world.add(coreGroup);
+
+    const innerCoreMat = new THREE.MeshStandardMaterial({
+      color: 0xff6a00, emissive: 0xff4500, emissiveIntensity: 2.2, roughness: 0.4
+    });
+    const innerCore = new THREE.Mesh(new THREE.SphereGeometry(1.45, 28, 20), innerCoreMat);
+    innerCore.scale.set(1.25, 0.78, 1.15);
+    coreGroup.add(innerCore);
+
+    const outerAuraMat = new THREE.MeshStandardMaterial({
+      color: 0xb8330a, emissive: 0xd93800, emissiveIntensity: 0.95, transparent: true, opacity: 0.48, roughness: 0.8
+    });
+    const outerAura = new THREE.Mesh(new THREE.SphereGeometry(2.15, 24, 18), outerAuraMat);
+    outerAura.scale.set(1.3, 0.82, 1.2);
+    coreGroup.add(outerAura);
+
+    const embers = [];
+    const emberGeo = new THREE.SphereGeometry(0.08, 8, 8);
+    const emberMat = new THREE.MeshBasicMaterial({ color: 0xffe082 });
+    for (let i = 0; i < 18; i++) {
+      const m = new THREE.Mesh(emberGeo, emberMat);
+      const a = (i / 18) * Math.PI * 2;
+      const rad = 0.6 + (i % 4) * 0.35;
+      m.position.set(Math.cos(a) * rad, (i % 3 - 1) * 0.42, Math.sin(a) * rad);
+      m.userData = { phase: i * 0.7, baseY: m.position.y };
+      coreGroup.add(m);
+      embers.push(m);
+    }
+
+    // Dynamiczna grupa studni i modułów TEG (reaguje na suwak liczby studni 1..12)
+    const wellsGroup = new THREE.Group();
+    world.add(wellsGroup);
+
+    const pipeMat = new THREE.MeshStandardMaterial({ color: 0x626c75, metalness: 0.75, roughness: 0.3 });
+    const sealMat = new THREE.MeshStandardMaterial({ color: 0x8c7a65, roughness: 0.95 });
+    const copperMat = new THREE.MeshStandardMaterial({ color: 0xc97a3c, metalness: 0.8, roughness: 0.25 });
+    const tegMat = new THREE.MeshStandardMaterial({ color: 0x1e325c, metalness: 0.4, roughness: 0.35 });
+    const coolerMat = new THREE.MeshStandardMaterial({ color: 0x2b7de0, metalness: 0.5, roughness: 0.25 });
+
+    const pipeCylGeo = new THREE.CylinderGeometry(0.095, 0.095, 1, 14);
+    const sealCylGeo = new THREE.CylinderGeometry(0.24, 0.30, 0.22, 14);
+    const hotBoxGeo = new THREE.BoxGeometry(0.54, 0.07, 0.54);
+    const tegBoxGeo = new THREE.BoxGeometry(0.46, 0.08, 0.46);
+    const coldBoxGeo = new THREE.BoxGeometry(0.56, 0.14, 0.56);
+
+    const pipeLoopGroup = new THREE.Group();
+    world.add(pipeLoopGroup);
+    let flowDots = [];
+
+    function rebuildWellsAndLoop(count) {
+      while (wellsGroup.children.length) wellsGroup.remove(wellsGroup.children[0]);
+      while (pipeLoopGroup.children.length) pipeLoopGroup.remove(pipeLoopGroup.children[0]);
+      flowDots = [];
+
+      const n = Math.max(1, Math.min(12, Math.round(count || 3)));
+      const tops = [];
+      for (let i = 0; i < n; i++) {
+        const frac = n === 1 ? 0.5 : i / (n - 1);
+        const angle = -0.55 + frac * 1.45;
+        const rBot = 0.55 + (i % 2) * 0.35;
+        const rTop = 1.15 + (i % 2) * 0.28;
+        const start = new THREE.Vector3(
+          heapCenter.x + Math.cos(angle) * rBot,
+          1.25 + (i % 3) * 0.12,
+          heapCenter.z + Math.sin(angle) * rBot
+        );
+        const top = new THREE.Vector3(
+          heapCenter.x + Math.cos(angle) * rTop,
+          4.65 + Math.sin(frac * Math.PI) * 0.25,
+          heapCenter.z + Math.sin(angle) * rTop
+        );
+
+        const dir = new THREE.Vector3().subVectors(top, start);
+        const len = dir.length();
+        const mid = new THREE.Vector3().addVectors(start, top).multiplyScalar(0.5);
+        const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+
+        const pipe = new THREE.Mesh(pipeCylGeo, pipeMat);
+        pipe.scale.set(1, len, 1);
+        pipe.position.copy(mid);
+        pipe.quaternion.copy(quat);
+        pipe.castShadow = true;
+        wellsGroup.add(pipe);
+
+        const sealPos = new THREE.Vector3().lerpVectors(start, top, 0.84);
+        const seal = new THREE.Mesh(sealCylGeo, sealMat);
+        seal.position.copy(sealPos);
+        seal.quaternion.copy(quat);
+        wellsGroup.add(seal);
+
+        const head = new THREE.Group();
+        head.position.copy(top);
+        head.quaternion.copy(quat);
+
+        const hotPlate = new THREE.Mesh(hotBoxGeo, copperMat);
+        hotPlate.position.y = 0.035;
+        head.add(hotPlate);
+
+        const semiPlate = new THREE.Mesh(tegBoxGeo, tegMat);
+        semiPlate.position.y = 0.11;
+        head.add(semiPlate);
+
+        const coldBlock = new THREE.Mesh(coldBoxGeo, coolerMat);
+        coldBlock.position.y = 0.22;
+        coldBlock.castShadow = true;
+        head.add(coldBlock);
+
+        wellsGroup.add(head);
+        tops.push(new THREE.Vector3(0, 0.25, 0).applyQuaternion(quat).add(top));
+      }
+
+      const warmPts = tops.concat([
+        new THREE.Vector3(1.5, 3.55, 0.65),
+        new THREE.Vector3(2.9, 1.85, 0.55),
+        new THREE.Vector3(3.7, 1.52, 0.55),
+        new THREE.Vector3(7.3, 1.52, 0.55)
+      ]);
+      const warmCurve = new THREE.CatmullRomCurve3(warmPts);
+      const warmPipe = new THREE.Mesh(
+        new THREE.TubeGeometry(warmCurve, 48, 0.06, 10, false),
+        new THREE.MeshStandardMaterial({ color: 0xe84a1b, roughness: 0.35 })
+      );
+      pipeLoopGroup.add(warmPipe);
+
+      const coldPts = [
+        new THREE.Vector3(7.3, 1.46, 0.25),
+        new THREE.Vector3(3.7, 1.46, 0.25),
+        new THREE.Vector3(2.85, 1.78, 0.25),
+        new THREE.Vector3(1.45, 3.48, 0.3)
+      ].concat(tops.slice().reverse().map((p) => p.clone().add(new THREE.Vector3(0, 0.06, -0.22))));
+      const coldCurve = new THREE.CatmullRomCurve3(coldPts);
+      const coldPipe = new THREE.Mesh(
+        new THREE.TubeGeometry(coldCurve, 48, 0.055, 10, false),
+        new THREE.MeshStandardMaterial({ color: 0x3b8fe0, roughness: 0.35 })
+      );
+      pipeLoopGroup.add(coldPipe);
+
+      const warmDotMat = new THREE.MeshBasicMaterial({ color: 0xffc14d });
+      const coldDotMat = new THREE.MeshBasicMaterial({ color: 0x9ad0ff });
+      const dotGeo = new THREE.SphereGeometry(0.085, 8, 8);
+      for (let i = 0; i < 6; i++) {
+        const wd = new THREE.Mesh(dotGeo, warmDotMat);
+        wd.userData = { curve: warmCurve, offset: i / 6 };
+        pipeLoopGroup.add(wd);
+        flowDots.push(wd);
+
+        const cd = new THREE.Mesh(dotGeo, coldDotMat);
+        cd.userData = { curve: coldCurve, offset: i / 6 };
+        pipeLoopGroup.add(cd);
+        flowDots.push(cd);
+      }
+    }
+
+    // Szklarnia na południowym zboczu
+    const terrace = new THREE.Mesh(
+      new THREE.BoxGeometry(5.2, 1.35, 4.4),
+      new THREE.MeshStandardMaterial({ color: 0x4b5258, roughness: 0.9 })
+    );
+    terrace.position.set(5.4, 0.675, 0.4);
+    terrace.castShadow = true;
+    terrace.receiveShadow = true;
+    world.add(terrace);
+
+    const ghGroup = new THREE.Group();
+    ghGroup.position.set(5.5, 1.35, 0.4);
+    world.add(ghGroup);
+
+    const soilBedMat = new THREE.MeshStandardMaterial({ color: 0x3b2c20, roughness: 0.95 });
+    const plantMat = new THREE.MeshStandardMaterial({ color: 0x43a047, roughness: 0.7 });
+    const tomatoMat = new THREE.MeshStandardMaterial({ color: 0xe53935, roughness: 0.4 });
+    [-1.1, 0, 1.1].forEach((zOff) => {
+      const bed = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.22, 0.68), soilBedMat);
+      bed.position.set(0, 0.11, zOff);
+      ghGroup.add(bed);
+      for (let xOff = -1.4; xOff <= 1.4; xOff += 0.56) {
+        const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22, 1), plantMat);
+        bush.position.set(xOff, 0.34, zOff);
+        ghGroup.add(bush);
+        if (Math.abs(zOff) < 0.2) {
+          const tom = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), tomatoMat);
+          tom.position.set(xOff + 0.1, 0.4, zOff + 0.14);
+          ghGroup.add(tom);
+        }
+      }
+    });
+
+    const ghW = 4.2, ghD = 3.4, wallH = 1.15, roofH = 0.75;
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xaee8e0, transparent: true, opacity: 0.32, roughness: 0.12, metalness: 0.05, side: THREE.DoubleSide, depthWrite: false
+    });
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0xd0d7de, metalness: 0.6, roughness: 0.35 });
+
+    const frontWall = new THREE.Mesh(new THREE.PlaneGeometry(ghW, wallH), glassMat);
+    frontWall.position.set(0, wallH / 2, ghD / 2);
+    ghGroup.add(frontWall);
+    const backWall = new THREE.Mesh(new THREE.PlaneGeometry(ghW, wallH), glassMat);
+    backWall.position.set(0, wallH / 2, -ghD / 2);
+    ghGroup.add(backWall);
+    const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(ghD, wallH), glassMat);
+    leftWall.rotation.y = Math.PI / 2;
+    leftWall.position.set(-ghW / 2, wallH / 2, 0);
+    ghGroup.add(leftWall);
+    const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(ghD, wallH), glassMat);
+    rightWall.rotation.y = Math.PI / 2;
+    rightWall.position.set(ghW / 2, wallH / 2, 0);
+    ghGroup.add(rightWall);
+
+    const slopeLen = Math.hypot(ghD / 2, roofH);
+    const slopeAngle = Math.atan2(roofH, ghD / 2);
+    const roofA = new THREE.Mesh(new THREE.PlaneGeometry(ghW, slopeLen), glassMat);
+    roofA.position.set(0, wallH + roofH / 2, ghD / 4);
+    roofA.rotation.x = -Math.PI / 2 + slopeAngle;
+    ghGroup.add(roofA);
+    const roofB = new THREE.Mesh(new THREE.PlaneGeometry(ghW, slopeLen), glassMat);
+    roofB.position.set(0, wallH + roofH / 2, -ghD / 4);
+    roofB.rotation.x = Math.PI / 2 - slopeAngle;
+    ghGroup.add(roofB);
+
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(ghW + 0.08, 0.06, 0.06), frameMat);
+    ridge.position.set(0, wallH + roofH, 0);
+    ghGroup.add(ridge);
+    [-ghW / 2, 0, ghW / 2].forEach((xP) => {
+      [-ghD / 2, ghD / 2].forEach((zP) => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.06, wallH, 0.06), frameMat);
+        post.position.set(xP, wallH / 2, zP);
+        ghGroup.add(post);
+      });
+    });
+
+    // Drzewa (rekultywacja)
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4e3624, roughness: 0.9 });
+    const foliageMat = new THREE.MeshStandardMaterial({ color: 0x2d6a34, roughness: 0.85 });
+    [
+      [8.8, -2.5, 1.15],
+      [9.6,  0.4, 0.95],
+      [9.1,  3.2, 1.25],
+      [-7.6, -3.4, 1.1],
+      [-8.1,  2.8, 1.0]
+    ].forEach(([tx, tz, sc]) => {
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.11 * sc, 0.16 * sc, 0.7 * sc, 8), trunkMat);
+      trunk.position.y = 0.35 * sc;
+      tree.add(trunk);
+      const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.75 * sc, 1.5 * sc, 10), foliageMat);
+      c1.position.y = 1.25 * sc;
+      c1.castShadow = true;
+      tree.add(c1);
+      const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.55 * sc, 1.2 * sc, 10), foliageMat);
+      c2.position.y = 1.95 * sc;
+      c2.castShadow = true;
+      tree.add(c2);
+      tree.position.set(tx, 0, tz);
+      world.add(tree);
+    });
+
+    let currentWells = 3;
+    let heatFactor = 0.65;
+    rebuildWellsAndLoop(currentWells);
+
+    window.addEventListener('termo:params', (ev) => {
+      const d = ev.detail || {};
+      const nextWells = Math.max(1, Math.min(12, Math.round(d.wells || 3)));
+      if (nextWells !== currentWells) {
+        currentWells = nextWells;
+        rebuildWellsAndLoop(currentWells);
+      }
+      const tC = typeof d.tCore === 'number' ? d.tCore : 400;
+      heatFactor = Math.max(0.25, Math.min(1.6, (tC - 180) / 340));
+      if (syncBadge) {
+        syncBadge.textContent = 'Studnie: ' + currentWells + ' · Rdzeń: ' + Math.round(tC) + ' °C';
+      }
+    });
+
+    const CAMS = {
+      overview: { pos: [10.8, 7.4, 13.8], target: [0.8, 1.9, 0.0] },
+      core:     { pos: [2.2,  3.5,  9.0], target: [-1.2, 1.7, 0.1] },
+      teg:      { pos: [1.8,  6.5,  4.4], target: [-1.3, 4.7, 0.1] },
+      gh:       { pos: [9.4,  4.2,  5.6], target: [5.5, 1.9, 0.4] }
+    };
+
+    let camGoalPos = null;
+    let camGoalTarget = null;
+
+    document.querySelectorAll('#th3dCamBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#th3dCamBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const c = CAMS[btn.dataset.cam];
+        if (c) {
+          camGoalPos = new THREE.Vector3(...c.pos);
+          camGoalTarget = new THREE.Vector3(...c.target);
+          if (btn.dataset.cam === 'core' && !isCutaway) setCutaway(true);
+        }
+      });
+    });
+
+    const cutBtn = document.getElementById('th3dCutBtn');
+    function setCutaway(force) {
+      isCutaway = typeof force === 'boolean' ? force : !isCutaway;
+      heapMesh.geometry.dispose();
+      heapMesh.geometry = buildHeapShell(isCutaway);
+      slopeRing.visible = isCutaway;
+      if (cutBtn) {
+        cutBtn.textContent = 'Przekrój: ' + (isCutaway ? 'WŁ.' : 'WYŁ.');
+        cutBtn.setAttribute('aria-pressed', String(isCutaway));
+      }
+    }
+    if (cutBtn) cutBtn.addEventListener('click', () => setCutaway());
+
+    const spinBtn = document.getElementById('th3dSpinBtn');
+    if (spinBtn) {
+      spinBtn.addEventListener('click', () => {
+        controls.autoRotate = !controls.autoRotate;
+        controls.autoRotateSpeed = 1.25;
+        spinBtn.textContent = 'Obrót: ' + (controls.autoRotate ? 'WŁ.' : 'WYŁ.');
+        spinBtn.setAttribute('aria-pressed', String(controls.autoRotate));
+      });
+    }
+
+    controls.addEventListener('start', () => {
+      camGoalPos = null;
+      camGoalTarget = null;
+    });
+
+    window.addEventListener('resize', () => {
+      if (!stage.clientWidth || !stage.clientHeight) return;
+      camera.aspect = stage.clientWidth / stage.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(stage.clientWidth, stage.clientHeight);
+    });
+
+    const clock = new THREE.Clock();
+    function loop() {
+      requestAnimationFrame(loop);
+      const t = clock.getElapsedTime();
+      const pulse = 1 + Math.sin(t * 2.5) * 0.16;
+      coreLight.intensity = 5.5 * heatFactor * pulse;
+      innerCoreMat.emissiveIntensity = 1.65 * heatFactor * pulse;
+      outerAuraMat.opacity = Math.min(0.75, 0.36 * heatFactor + 0.08 * Math.sin(t * 2.0));
+
+      embers.forEach((em) => {
+        em.position.y = em.userData.baseY + Math.sin(t * 2.2 + em.userData.phase) * 0.08;
+      });
+
+      const speed = 0.15 + Math.min(0.25, heatFactor * 0.12);
+      flowDots.forEach((dot) => {
+        const u = (t * speed + dot.userData.offset) % 1;
+        dot.position.copy(dot.userData.curve.getPointAt(u));
+      });
+
+      if (camGoalPos && camGoalTarget) {
+        camera.position.lerp(camGoalPos, 0.08);
+        controls.target.lerp(camGoalTarget, 0.08);
+        if (camera.position.distanceTo(camGoalPos) < 0.05) {
+          camGoalPos = null;
+          camGoalTarget = null;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    loop();
+  }
+} catch (err) {
+  showFallback('Nie udało się załadować silnika 3D (sprawdź połączenie z siecią lub użyj schematu SVG powyżej).');
+}
+</script>
+
+</body>
+</html>
